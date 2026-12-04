@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="bda-release" content="2026.12.05">
+  <meta name="theme-color" content="#070b18">
+  <meta name="description" content="Scripture Web: Cross-Reference Swinger — Witness the 66-book Bible circle shatter and swing in as the Berean Web-Weaver to patch BSB cross-reference webs.">
+  <title>Scripture Web: Cross-Reference Swinger | Bible Doctrine Academy</title>
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <script>
+    (function () {
+      var params = null;
+      try { params = new URLSearchParams(window.location.search); } catch (e) {}
+
+      // 1. Mobile App (?in_app=1 / UA) & LearnDash Embed Mode (?embed=1 or iframe)
+      var isInApp = false;
+      try {
+        isInApp = Boolean(params && params.get('in_app') === '1') ||
+          /BuddyBoss-?App|LearnDash-?App|com\.bibledoc\.academy/i.test(navigator.userAgent || '') ||
+          sessionStorage.getItem('bda_in_app') === '1';
+      } catch (e) {
+        isInApp = Boolean(params && params.get('in_app') === '1');
+      }
+      var isEmbed = isInApp;
+      if (!isEmbed) {
+        try {
+          isEmbed = Boolean(params && params.get('embed') === '1') || (window.self !== window.top);
+        } catch (e) {
+          isEmbed = true;
+        }
+      }
+      if (isInApp) {
+        try { sessionStorage.setItem('bda_in_app', '1'); } catch (e) {}
+        document.documentElement.setAttribute('data-bda-in-app', '1');
+        document.documentElement.setAttribute('data-bda-embed', '1');
+      } else if (isEmbed) {
+        document.documentElement.setAttribute('data-bda-embed', '1');
+      }
+
+      if (params && params.get('fs') === '1') {
+        document.documentElement.setAttribute('data-bda-fullscreen', '1');
+      }
+
+      // 2. Dual Theme (?theme=dark|light)
+      var urlTheme = params ? params.get('theme') : null;
+      var activeTheme = 'dark';
+      try {
+        if (urlTheme === 'light' || urlTheme === 'dark') {
+          activeTheme = urlTheme;
+          sessionStorage.setItem('bda_theme_v31', activeTheme);
+          localStorage.setItem('bda_theme_v31', activeTheme);
+        } else {
+          var savedTheme = sessionStorage.getItem('bda_theme_v31') || localStorage.getItem('bda_theme_v31');
+          activeTheme = (savedTheme === 'light' || savedTheme === 'dark') ? savedTheme : (isInApp ? 'light' : 'dark');
+        }
+      } catch (e) {
+        activeTheme = (urlTheme === 'light' || urlTheme === 'dark') ? urlTheme : 'dark';
+      }
+      document.documentElement.dataset.theme = activeTheme;
+
+      // 3. 9-Language & RTL Parity
+      var SUPPORTED_LANGS = ['en', 'es', 'pt', 'fr', 'id', 'tl', 'he', 'ar', 'fa'];
+      var urlLang = params ? String(params.get('lang') || '').toLowerCase() : '';
+      var activeLang = 'en';
+      try {
+        if (SUPPORTED_LANGS.indexOf(urlLang) !== -1) {
+          activeLang = urlLang;
+          localStorage.setItem('bda_lang_v31', activeLang);
+        } else {
+          var savedLang = localStorage.getItem('bda_lang_v31');
+          if (SUPPORTED_LANGS.indexOf(savedLang) !== -1) activeLang = savedLang;
+        }
+      } catch (e) {}
+      document.documentElement.lang = activeLang;
+      document.documentElement.dir = (activeLang === 'he' || activeLang === 'ar' || activeLang === 'fa') ? 'rtl' : 'ltr';
+
+      // 4. Unified Study Passport v15 SDK
+      window.bdaReportProgress = function (appSlug, mastered, total, quizBestPct) {
+        var slug = String(appSlug || 'scripture-web-swinger').toLowerCase();
+        var m = Math.max(0, Math.round(Number(mastered) || 0));
+        var tot = Math.max(0, Math.round(Number(total) || 8));
+        var q = Math.max(0, Math.min(100, Math.round(Number(quizBestPct) || 0)));
+        var completed = (tot > 0 && m >= Math.min(tot, 1)) || (q >= 70);
+        var updatedAt = new Date().toISOString();
+        var record = {
+          app: slug,
+          mastered: m,
+          total: tot,
+          quizBestPct: q,
+          completed: completed,
+          updatedAt: updatedAt
+        };
+        try {
+          localStorage.setItem('bda_passport_' + slug, JSON.stringify(record));
+        } catch (e) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: 'BDA_APP_PROGRESS',
+              app: slug,
+              mastered: m,
+              total: tot,
+              quizBestPct: q,
+              completed: completed,
+              updatedAt: updatedAt
+            }, '*');
+          }
+        } catch (e) {}
+        return record;
+      };
+    })();
+  </script>
+  <script src="./bda-seasonal-theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header id="bda-global-nav" aria-hidden="true">
+    <div class="bda-nav-inner">
+      <a class="bda-brand-link" href="https://www.bibledoc.academy/" target="_top" rel="noopener noreferrer">
+        <span aria-hidden="true">&#10022;</span>
+        <span>Bible Doctrine Academy</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="sws-shell">
+    <section class="sws-stage" id="sws-stage" aria-label="Scripture Web: Cross-Reference Swinger Stage">
+      <canvas id="world-canvas" width="1280" height="800" aria-label="Scripture Web Arena"></canvas>
+      <canvas id="glow-canvas" width="1280" height="800" aria-hidden="true"></canvas>
+      <canvas id="fx-canvas" width="1280" height="800" aria-hidden="true"></canvas>
+
+      <!-- Minimalist Edge-to-Edge HUD -->
+      <header class="sws-hud" aria-label="Game HUD">
+        <!-- Top-Left: Minimal Pause Button -->
+        <div class="sws-hud-left">
+          <button type="button" id="sws-pause-btn" class="sws-icon-circle" aria-label="Pause and Study Menu" title="Pause &amp; Study (P)">&#9208;</button>
+        </div>
+
+        <!-- Top-Center: White-rimmed Chain Progress Bar + Level N + Collapsible Insight Pill -->
+        <div class="sws-hud-center">
+          <div class="sws-progress-wrap" aria-label="Chain Progress">
+            <div class="sws-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sws-progress-bar">
+              <div class="sws-progress-fill" id="sws-progress-fill"></div>
+              <span class="sws-progress-knob" id="sws-progress-knob" aria-hidden="true"></span>
+            </div>
+            <div class="sws-level-row">
+              <span class="sws-level-lbl" id="sws-level-lbl">Level 1</span>
+              <span class="sws-chain-name" id="sws-chain-name">Christmas &amp; Incarnation Web</span>
+            </div>
+          </div>
+
+          <button type="button" class="sws-insight-pill" id="sws-insight-pill" aria-expanded="true" aria-label="Toggle active cross-reference insight">
+            <span class="sws-insight-dot" aria-hidden="true"></span>
+            <span class="sws-insight-ref" id="sws-insight-ref">Gen 3:15 &rarr; Isa 7:14</span>
+            <span class="sws-insight-text" id="sws-insight-text">Anchor Promise: Swing toward the next glowing Cross-Reference Shard!</span>
+            <span class="sws-insight-chev" aria-hidden="true">&#9662;</span>
+          </button>
+        </div>
+
+        <!-- Top-Right: Minimal Vertical Counter Stack + Compact Fullscreen Button -->
+        <div class="sws-hud-right">
+          <button type="button" id="sws-fs-btn" class="sws-fs-btn" aria-label="Toggle fullscreen (F)" aria-pressed="false" title="Fullscreen (F)">&#x26F6;</button>
+          <div class="sws-counter-stack" aria-label="Session Counters">
+            <div class="sws-counter-chip" title="Patched Chords">
+              <span class="sws-counter-ico" aria-hidden="true">&#128376;&#65039;</span>
+              <strong id="val-chords">0/6</strong>
+            </div>
+            <div class="sws-counter-chip" title="Bombs Defused">
+              <span class="sws-counter-ico" aria-hidden="true">&#128737;&#65039;</span>
+              <strong id="val-bombs">0</strong>
+            </div>
+            <div class="sws-counter-chip" title="Scrolls Collected">
+              <span class="sws-counter-ico" aria-hidden="true">&#128220;</span>
+              <strong id="val-scrolls">0</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Cinematic Intro Subtitle & Non-Blocking Skip Pill -->
+      <div class="sws-intro-overlay" id="sws-intro-overlay" hidden>
+        <p class="sws-intro-sub" id="sws-intro-sub" aria-live="polite">63,779 Cross-References — One Unified Story</p>
+        <button type="button" class="sws-skip-btn" id="sws-skip-intro-btn" aria-label="Skip opening cinematic">&#9197; <span id="lbl-skip-intro">Skip</span></button>
+      </div>
+
+      <!-- Twin Glowing Cyan Controls + 3 Bottom-Center Circular Badges -->
+      <div class="sws-controls-dock" id="sws-controls-dock">
+        <!-- Bottom-Left: Glowing Cyan Double-Ring Joystick Pad with Crisp White Vector (o->) -->
+        <div class="sws-joy-ring" id="sws-joy-ring" role="application" aria-label="360 degree aim and swing joystick">
+          <div class="sws-ring-outer"></div>
+          <div class="sws-ring-inner"></div>
+          <svg class="sws-joy-svg" viewBox="-70 -70 140 140" aria-hidden="true">
+            <circle cx="0" cy="0" r="14" fill="none" stroke="#ffffff" stroke-width="4.5" opacity="0.95"/>
+            <circle cx="0" cy="0" r="5" fill="#ffffff" opacity="0.95"/>
+            <g id="sws-joy-vec" opacity="0.95">
+              <line id="sws-joy-line" x1="12" y1="0" x2="42" y2="0" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+              <polygon id="sws-joy-head" points="42,-8 58,0 42,8" fill="#ffffff"/>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Bottom-Center: 3 Circular Badges with Count Indicators -->
+        <div class="sws-center-badges" role="group" aria-label="Web-Weaver Abilities">
+          <button type="button" class="sws-badge-btn" id="sws-sense-btn" aria-label="Web Sense: illuminate true target (Q)">
+            <span class="sws-badge-ico" aria-hidden="true">&#128376;&#65039;</span>
+            <span class="sws-badge-lbl" id="lbl-sense">Sense</span>
+            <span class="sws-badge-count" id="sws-sense-count">3</span>
+          </button>
+          <button type="button" class="sws-badge-btn" id="sws-zip-btn" aria-label="Web Zip dash to aimed shard (E)">
+            <span class="sws-badge-ico" aria-hidden="true">&#9889;</span>
+            <span class="sws-badge-lbl" id="lbl-zip">Zip</span>
+            <span class="sws-badge-count" id="sws-zip-count">3</span>
+          </button>
+          <button type="button" class="sws-badge-btn" id="sws-webmap-btn" aria-label="Open Circular Cross-Reference Web Map (M)">
+            <span class="sws-badge-ico" aria-hidden="true">&#11093;</span>
+            <span class="sws-badge-lbl" id="lbl-webmap">Web</span>
+            <span class="sws-badge-count" id="sws-webmap-count">0</span>
+          </button>
+        </div>
+
+        <!-- Bottom-Right: Glowing Cyan Double-Ring Web Action Button -->
+        <button type="button" class="sws-web-btn" id="sws-web-btn" aria-label="Hold to shoot web and swing, release to launch (Space)">
+          <span class="sws-ring-outer"></span>
+          <span class="sws-ring-inner"></span>
+          <svg class="sws-web-svg" viewBox="0 0 100 100" aria-hidden="true">
+            <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="50" y1="12" x2="50" y2="88"/>
+              <line x1="12" y1="50" x2="88" y2="50"/>
+              <line x1="23" y1="23" x2="77" y2="77"/>
+              <line x1="77" y1="23" x2="23" y2="77"/>
+              <polygon points="50,36 60,40 64,50 60,60 50,64 40,60 36,50 40,40"/>
+              <polygon points="50,23 69,31 77,50 69,69 50,77 31,69 23,50 31,31"/>
+              <polygon points="50,11 77,23 89,50 77,77 50,89 23,77 11,50 23,23"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pause & Study Modal -->
+  <div class="sws-modal-backdrop" id="sws-pause-backdrop" role="dialog" aria-modal="true" aria-labelledby="sws-pause-title" hidden>
+    <div class="sws-modal">
+      <div class="sws-modal-head">
+        <div>
+          <h2 id="sws-pause-title">Pause &amp; Study</h2>
+          <p class="sws-modal-sub" id="sws-pause-sub">Scripture Web: Cross-Reference Swinger (BSB)</p>
+        </div>
+        <button type="button" id="sws-pause-close" class="sws-close-btn" aria-label="Close pause menu">&#10005;</button>
+      </div>
+
+      <div class="sws-modal-body">
+        <div class="sws-quick-row">
+          <button type="button" id="sws-resume-btn" class="sws-primary-btn">&#9654; <span id="lbl-resume">Resume Swing</span></button>
+          <button type="button" id="sws-replay-intro-btn" class="sws-secondary-btn">&#127916; <span id="lbl-replay-intro">Replay Intro</span></button>
+          <button type="button" id="sws-sources-btn" class="sws-secondary-btn">&#128218; <span id="lbl-sources">Sources</span></button>
+        </div>
+
+        <div class="sws-form-grid">
+          <div class="sws-field">
+            <label for="sws-pack-select" id="lbl-pack">Web Pack</label>
+            <select id="sws-pack-select" class="sws-select">
+              <option value="core">8 Core Webs (Lv 1–8)</option>
+              <option value="christmas">Christmas &amp; Good Shepherd</option>
+              <option value="endless">Endless Mastery (Lv 9–300+)</option>
+            </select>
+          </div>
+          <div class="sws-field">
+            <label for="sws-level-select" id="lbl-level-pick">Level / Chain</label>
+            <select id="sws-level-select" class="sws-select"></select>
+          </div>
+          <div class="sws-field">
+            <label for="sws-season-select" id="lbl-season">Liturgical Season</label>
+            <select id="sws-season-select" class="sws-select"></select>
+          </div>
+          <div class="sws-field">
+            <label for="sws-lang-select" id="lbl-lang">Language</label>
+            <select id="sws-lang-select" class="sws-select">
+              <option value="en">EN — English</option>
+              <option value="es">ES — Español</option>
+              <option value="pt">PT — Português</option>
+              <option value="fr">FR — Français</option>
+              <option value="id">ID — Indonesia</option>
+              <option value="tl">TL — Tagalog</option>
+              <option value="he">HE — עברית</option>
+              <option value="ar">AR — العربية</option>
+              <option value="fa">FA — فارسی</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="sws-toggles-row">
+          <button type="button" id="sws-theme-btn" class="sws-toggle-btn" aria-label="Toggle theme">&#9728;&#65039; <span id="lbl-theme">Theme: Dark</span></button>
+          <button type="button" id="sws-sound-btn" class="sws-toggle-btn" aria-pressed="true" aria-label="Toggle sound effects">&#128266; <span id="lbl-sound">SFX: On</span></button>
+        </div>
+
+        <p class="sws-controls-tip" id="lbl-controls-hint">Drag left cyan ring (or WASD/Arrows) to aim &bull; Hold right web ring (or Space) to swing &amp; release to launch!</p>
+
+        <div class="sws-log-box">
+          <h3 id="lbl-log">Patched Cross-References</h3>
+          <div id="sws-patched-log" class="sws-patched-log"></div>
+        </div>
+
+        <nav class="sws-academy-links bda-hide-in-app" aria-label="Academy Navigation">
+          <a href="https://www.bibledoc.academy/free-tools/" target="_top" rel="noopener noreferrer">Free Tools</a>
+          <a href="https://www.bibledoc.academy/courses/" target="_top" rel="noopener noreferrer">Courses</a>
+          <a href="https://www.bibledoc.academy/myacademy/" target="_top" rel="noopener noreferrer">myACADEMY</a>
+        </nav>
+      </div>
+    </div>
+  </div>
+
+  <!-- Circular Cross-Reference Web Map Modal -->
+  <div class="sws-modal-backdrop" id="sws-webmap-backdrop" role="dialog" aria-modal="true" aria-labelledby="sws-webmap-title" hidden>
+    <div class="sws-modal sws-modal-wide">
+      <div class="sws-modal-head">
+        <div>
+          <h2 id="sws-webmap-title">Circular Cross-Reference Web Map</h2>
+          <p class="sws-modal-sub" id="sws-webmap-sub">66 Books (Gen &rarr; Rev) — Tap any patched link to read its BSB verse &amp; insight.</p>
+        </div>
+        <button type="button" id="sws-webmap-close" class="sws-close-btn" aria-label="Close web map">&#10005;</button>
+      </div>
+      <div class="sws-webmap-layout">
+        <canvas id="sws-webmap-canvas" width="360" height="360" aria-label="Circular 66-book Cross-Reference Diagram"></canvas>
+        <div class="sws-webmap-list" id="sws-webmap-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Restored Cross-Reference Circle Completion Modal -->
+  <div class="sws-modal-backdrop" id="sws-complete-backdrop" role="dialog" aria-modal="true" aria-labelledby="sws-complete-title" hidden>
+    <div class="sws-modal">
+      <div class="sws-modal-head">
+        <div>
+          <div class="sws-complete-kicker">&#10023; 100% CIRCLE RESTORED</div>
+          <h2 id="sws-complete-title">Cross-Reference Circle Restored!</h2>
+        </div>
+      </div>
+      <p class="sws-complete-desc" id="sws-complete-desc">You wove every scripture link back into an unbreakable circle of truth.</p>
+      <div class="sws-complete-canvas-wrap">
+        <canvas id="sws-complete-canvas" width="260" height="260" aria-hidden="true"></canvas>
+      </div>
+      <div class="sws-complete-metrics" id="sws-complete-metrics"></div>
+      <div class="sws-quick-row">
+        <button type="button" id="sws-next-level-btn" class="sws-primary-btn">&#9654; <span id="lbl-next-level">Next Level</span></button>
+        <button type="button" id="sws-replay-chain-btn" class="sws-secondary-btn">&#8635; <span id="lbl-replay-chain">Replay Chain</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Non-blocking Toast -->
+  <div class="sws-toast" id="sws-toast" role="status" aria-live="polite"></div>
+
+  <script src="./data/xref-webs-bsb.js"></script>
+  <script src="./app.js"></script>
+  <script src="./bda-logos-scholarly-bar.js" defer></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
