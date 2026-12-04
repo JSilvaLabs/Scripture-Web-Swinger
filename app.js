@@ -1,7 +1,8 @@
-/* global window, document, requestAnimationFrame, AudioContext, webkitAudioContext, setTimeout */
+/* global window, document, requestAnimationFrame, AudioContext, webkitAudioContext, setTimeout, clearTimeout */
 /**
- * Scripture Web: Cross-Reference Swinger — Main Game Engine, 4-Act Cinematic & Pendulum Physics
- * Release: 2026.12.05
+ * Scripture Web: Cross-Reference Swinger — 2.5D Cityscape Engine, Spider-Man Physics,
+ * 1x/3x/4x Depth Trees, 4-Act Cinematic & Verse Connection Pop-Ups
+ * Release: 2026.12.05d
  */
 (function (global) {
   'use strict';
@@ -10,8 +11,23 @@
   if (!DATA) return;
 
   var BOOKS_66 = DATA.BOOKS_66;
-  var DECOY_POOL = DATA.DECOY_POOL;
-  var I18N = DATA.I18N;
+  var DECOY_POOL = DATA.DECOY_POOL || [];
+  var I18N = DATA.I18N || {};
+
+  var FALLBACK_EN = {
+    mode1x: '1x Easy',
+    mode3x: '3x Hard',
+    mode4x: '4x Master',
+    jump: 'Jump',
+    crawlHint: 'Crawl up web or walls onto roofs!',
+    popupContinue: 'Keep Swinging 🕸️',
+    connectedTo: 'Connected',
+    lockedTierMsg: 'Connect {parentRef} first!',
+    autoCloseOn: 'Auto-Close Verse Pop-Up (4s): On',
+    autoCloseOff: 'Auto-Close Verse Pop-Up (4s): Off',
+    depthLabel: 'Web Tree Depth',
+    chordPatched: 'Chord Connected!'
+  };
 
   // DOM References
   var worldCanvas = document.getElementById('world-canvas');
@@ -44,6 +60,9 @@
     progressKnob: document.getElementById('sws-progress-knob'),
     levelLbl: document.getElementById('sws-level-lbl'),
     chainName: document.getElementById('sws-chain-name'),
+    hudDepthPills: document.getElementById('sws-hud-depth-pills'),
+    pauseDepthPills: document.getElementById('sws-pause-depth-pills'),
+    lblDepthMode: document.getElementById('lbl-depth-mode'),
     insightPill: document.getElementById('sws-insight-pill'),
     insightRef: document.getElementById('sws-insight-ref'),
     insightText: document.getElementById('sws-insight-text'),
@@ -58,6 +77,7 @@
     joyVec: document.getElementById('sws-joy-vec'),
     joyLine: document.getElementById('sws-joy-line'),
     joyHead: document.getElementById('sws-joy-head'),
+    jumpBtn: document.getElementById('sws-jump-btn'),
     webBtn: document.getElementById('sws-web-btn'),
     senseBtn: document.getElementById('sws-sense-btn'),
     senseCount: document.getElementById('sws-sense-count'),
@@ -88,6 +108,8 @@
     lblTheme: document.getElementById('lbl-theme'),
     soundBtn: document.getElementById('sws-sound-btn'),
     lblSound: document.getElementById('lbl-sound'),
+    autocloseBtn: document.getElementById('sws-autoclose-btn'),
+    lblAutoclose: document.getElementById('lbl-autoclose'),
     lblControlsHint: document.getElementById('lbl-controls-hint'),
     lblLog: document.getElementById('lbl-log'),
     patchedLog: document.getElementById('sws-patched-log'),
@@ -106,6 +128,15 @@
     lblNextLevel: document.getElementById('lbl-next-level'),
     replayChainBtn: document.getElementById('sws-replay-chain-btn'),
     lblReplayChain: document.getElementById('lbl-replay-chain'),
+    versePopup: document.getElementById('sws-verse-popup'),
+    vpKicker: document.getElementById('sws-vp-kicker'),
+    vpTitle: document.getElementById('sws-vp-title'),
+    vpQuote: document.getElementById('sws-vp-quote'),
+    vpParent: document.getElementById('sws-vp-parent'),
+    vpInsight: document.getElementById('sws-vp-insight'),
+    vpAutobar: document.getElementById('sws-vp-autobar'),
+    vpAutofill: document.getElementById('sws-vp-autofill'),
+    vpContinue: document.getElementById('sws-vp-continue'),
     toast: document.getElementById('sws-toast')
   };
 
@@ -121,6 +152,8 @@
     soundOn: true,
     pack: 'core',
     level: 1,
+    modeDepth: 1,
+    autoClosePopup: false,
     highestLevel: 1,
     completedLevels: {},
     totalBombsDefused: 0,
@@ -133,6 +166,10 @@
       var parsed = JSON.parse(savedRaw);
       if (parsed && typeof parsed === 'object') {
         if (parsed.level >= 1) state.level = Number(parsed.level);
+        if (parsed.modeDepth === 1 || parsed.modeDepth === 3 || parsed.modeDepth === 4) {
+          state.modeDepth = parsed.modeDepth;
+        }
+        if (typeof parsed.autoClosePopup === 'boolean') state.autoClosePopup = parsed.autoClosePopup;
         if (parsed.highestLevel >= 1) state.highestLevel = Number(parsed.highestLevel);
         if (parsed.completedLevels) state.completedLevels = parsed.completedLevels;
         if (typeof parsed.soundOn === 'boolean') state.soundOn = parsed.soundOn;
@@ -147,6 +184,8 @@
     try {
       global.localStorage.setItem(STORAGE_KEY, JSON.stringify({
         level: state.level,
+        modeDepth: state.modeDepth,
+        autoClosePopup: state.autoClosePopup,
         highestLevel: state.highestLevel,
         completedLevels: state.completedLevels,
         soundOn: state.soundOn,
@@ -157,9 +196,20 @@
     } catch (e) {}
   }
 
-  function t(key) {
-    var dict = I18N[state.lang] || I18N.en;
-    return dict[key] !== undefined ? dict[key] : (I18N.en[key] || key);
+  function t(key, vars) {
+    var dict = I18N[state.lang] || I18N.en || {};
+    var enDict = I18N.en || {};
+    var raw = dict[key] !== undefined
+      ? dict[key]
+      : (enDict[key] !== undefined ? enDict[key] : (FALLBACK_EN[key] !== undefined ? FALLBACK_EN[key] : key));
+    if (vars && typeof raw === 'string') {
+      for (var vk in vars) {
+        if (Object.prototype.hasOwnProperty.call(vars, vk)) {
+          raw = raw.split('{' + vk + '}').join(String(vars[vk]));
+        }
+      }
+    }
+    return raw;
   }
 
   // WebAudio Synthesizer
@@ -205,6 +255,8 @@
     if (kind === 'thwip') {
       tone(920, 260, 0.09, 'triangle', 0.14, 0);
       tone(1420, 620, 0.06, 'sine', 0.08, 0.02);
+    } else if (kind === 'jump') {
+      tone(320, 640, 0.11, 'sine', 0.11, 0);
     } else if (kind === 'chime') {
       var scale = [523.25, 587.33, 659.25, 783.99, 880, 987.77, 1046.5, 1174.66];
       var base = scale[(stepIndex || 0) % scale.length];
@@ -263,19 +315,20 @@
 
   // World & Gameplay Variables
   var GRAVITY = 1040;
-  var currentChain = null;
+  var STREET_Y = 588;
+  var currentStage = null;
   var shards = [];
   var chainShards = [];
   var patchedChords = [];
+  var patchBeams = [];
   var bombs = [];
   var particles = [];
   var popups = [];
   var stars = [];
   var clouds = [];
   var citySpireCache = [];
+  var streetDecor = [];
 
-  var nextChainIdx = 1;
-  var lastSafeIdx = 0;
   var bombsDefused = 0;
   var scrollsEarned = 0;
   var senseCharges = 3;
@@ -286,6 +339,9 @@
   var decoyHits = 0;
   var levelComplete = false;
   var paused = false;
+  var versePopupOpen = false;
+  var versePopupTimer = null;
+  var versePopupAutoStart = 0;
 
   // Intro Cinematic State (4 Acts: 0.0 - 7.8s)
   var introActive = true;
@@ -298,19 +354,23 @@
 
   // Hero State
   var hero = {
-    x: 160,
+    x: 180,
     y: 300,
     vx: 0,
     vy: 0,
     facing: 1,
-    groundedShard: null,
+    groundedProp: null,
+    onStreet: false,
+    wallClimb: null,
+    airJumpsLeft: 1,
+    coyoteTimer: 0,
+    walkPhase: 0,
     parachute: false,
     parachuteTarget: null,
     zipping: false,
     zipTarget: null,
     zipTimer: 0,
     scarf: [],
-    squash: 0,
     hurtTimer: 0
   };
 
@@ -323,7 +383,7 @@
   };
 
   var camera = { x: 0, y: 0 };
-  var worldBounds = { minX: -120, maxX: 2800, cloudFloorY: 760 };
+  var worldBounds = { minX: -80, maxX: 2800, groundY: STREET_Y, cloudFloorY: 820 };
 
   // Input State
   var input = {
@@ -334,16 +394,101 @@
     aimAngle: -0.45,
     webHeld: false,
     webPointerId: null,
+    jumpHeld: false,
+    jumpPointerId: null,
+    jumpHoldTime: 0,
     keys: {}
   };
+
+  var PROP_CYCLE = ['house', 'shop', 'taxi', 'brownstone', 'skyscraper', 'car', 'van', 'house'];
+
+  function resolveStageGraph(lvl, depth) {
+    if (typeof DATA.buildStageGraph === 'function') {
+      return DATA.buildStageGraph(lvl, depth);
+    }
+    var legacy = DATA.getChainForLevel(lvl, depth);
+    if (legacy && legacy.stageGraph) return legacy.stageGraph;
+
+    var rawNodes = (legacy && legacy.nodes) ? legacy.nodes : [];
+    var adaptedNodes = [];
+    var countLimit = depth === 1 ? Math.min(rawNodes.length, 6) : rawNodes.length;
+    for (var i = 0; i < countLimit; i++) {
+      var rn = rawNodes[i];
+      var tier = i === 0 ? 1 : (depth === 1 ? 2 : (i <= 2 ? 2 : (i <= 5 ? 3 : 4)));
+      var pIdx = i === 0 ? -1 : (tier === 2 ? 0 : (tier === 3 ? ((i - 1) % 2) + 1 : Math.min(i - 1, 4)));
+      var parentNode = pIdx >= 0 ? adaptedNodes[pIdx] : null;
+      adaptedNodes.push({
+        id: 'n' + i,
+        ref: rn.ref,
+        bookIdx: rn.bookIdx,
+        text: rn.text,
+        tier: tier,
+        parentId: parentNode ? parentNode.id : null,
+        parentRef: parentNode ? parentNode.ref : null,
+        parentText: parentNode ? parentNode.text : '',
+        linkInsight: rn.linkInsight,
+        propKind: i === 0 ? 'landmark' : PROP_CYCLE[i % PROP_CYCLE.length]
+      });
+    }
+    var adaptedDecoys = (DECOY_POOL || []).slice(0, 4).map(function (d, idx) {
+      return {
+        id: 'decoy-' + idx,
+        ref: d.ref,
+        bookIdx: d.bookIdx,
+        text: d.text,
+        decoyHint: d.decoyHint,
+        propKind: idx % 2 === 0 ? 'shop' : 'van'
+      };
+    });
+    return {
+      id: (legacy && legacy.id) || ('stage-' + lvl),
+      stageNum: lvl,
+      modeDepth: depth,
+      title: (legacy && legacy.title) || ('Scripture Web #' + lvl),
+      summary: (legacy && legacy.summary) || '',
+      themeColor: (legacy && legacy.themeColor) || '#F59E0B',
+      rootRef: adaptedNodes[0] ? adaptedNodes[0].ref : 'Gen 1:1',
+      nodes: adaptedNodes,
+      decoys: adaptedDecoys
+    };
+  }
+
+  function getPropSpec(kind, idx) {
+    var k = kind || 'house';
+    if (k === 'landmark') {
+      return { kind: k, w: 136, h: 278, isVehicle: false, crawlable: true, bottomY: STREET_Y, roofPitch: 36 };
+    }
+    if (k === 'skyscraper') {
+      return { kind: k, w: 108, h: 245 + (idx % 3) * 42, isVehicle: false, crawlable: true, bottomY: STREET_Y, roofPitch: 0 };
+    }
+    if (k === 'brownstone') {
+      return { kind: k, w: 112, h: 174 + (idx % 2) * 30, isVehicle: false, crawlable: true, bottomY: STREET_Y, roofPitch: 0 };
+    }
+    if (k === 'shop') {
+      return { kind: k, w: 114, h: 144, isVehicle: false, crawlable: true, bottomY: STREET_Y, roofPitch: 0 };
+    }
+    if (k === 'house') {
+      return { kind: k, w: 110, h: 136, isVehicle: false, crawlable: true, bottomY: STREET_Y, roofPitch: 40 };
+    }
+    if (k === 'car') {
+      return { kind: k, w: 102, h: 44, isVehicle: true, crawlable: false, bottomY: STREET_Y + 34, roofPitch: 0 };
+    }
+    if (k === 'taxi') {
+      return { kind: k, w: 106, h: 48, isVehicle: true, crawlable: false, bottomY: STREET_Y + 42, roofPitch: 0 };
+    }
+    if (k === 'van') {
+      return { kind: k, w: 118, h: 62, isVehicle: true, crawlable: false, bottomY: STREET_Y + 36, roofPitch: 0 };
+    }
+    return { kind: 'house', w: 110, h: 136, isVehicle: false, crawlable: true, bottomY: STREET_Y, roofPitch: 40 };
+  }
 
   function initBackdropProps() {
     stars = [];
     for (var i = 0; i < 95; i++) {
       stars.push({
         x: Math.random(),
-        y: Math.random() * 0.82,
-        r: 0.7 + Math.random() * 1.9,
+        y: Math.random() * 0.68,
+        r: 0.7 + Math.random() * 1.8,
         phase: Math.random() * Math.PI * 2,
         speed: 0.8 + Math.random() * 1.8
       });
@@ -351,35 +496,45 @@
     clouds = [];
     for (var c = 0; c < 14; c++) {
       clouds.push({
-        x: c * 280 + Math.random() * 90,
-        yOffset: (Math.random() - 0.5) * 32,
-        w: 150 + Math.random() * 140,
-        h: 42 + Math.random() * 24,
-        speed: 8 + Math.random() * 12
+        x: c * 310 + Math.random() * 90,
+        yOffset: 110 + (c % 3) * 44,
+        w: 150 + Math.random() * 120,
+        h: 36 + Math.random() * 18,
+        speed: 6 + Math.random() * 9
       });
     }
     citySpireCache = [];
-    for (var s = 0; s < 36; s++) {
+    for (var s = 0; s < 38; s++) {
       citySpireCache.push({
-        x: s * 130,
-        w: 44 + (s * 29) % 48,
-        h: 90 + (s * 67) % 190,
-        spire: s % 3 === 0
+        x: s * 124,
+        w: 48 + (s * 29) % 44,
+        h: 110 + (s * 67) % 180,
+        spire: s % 3 === 0,
+        windows: 2 + (s % 3)
       });
     }
   }
 
-  function buildIntroArches(chain) {
+  function buildIntroArches(stageGraph) {
     introArches = [];
-    var nodes = chain.nodes;
-    for (var i = 0; i < nodes.length - 1; i++) {
-      introArches.push({
-        aBook: nodes[i].bookIdx,
-        bBook: nodes[i + 1].bookIdx,
-        hue: (i * 44 + 28) % 360
-      });
+    var nodes = stageGraph.nodes || [];
+    for (var i = 0; i < nodes.length; i++) {
+      var n = nodes[i];
+      if (!n.parentId) continue;
+      var parent = nodes.find ? nodes.find(function (p) { return p.id === n.parentId; }) : null;
+      if (!parent) {
+        for (var p = 0; p < nodes.length; p++) {
+          if (nodes[p].id === n.parentId) { parent = nodes[p]; break; }
+        }
+      }
+      if (parent) {
+        introArches.push({
+          aBook: parent.bookIdx,
+          bBook: n.bookIdx,
+          hue: (i * 38 + 28) % 360
+        });
+      }
     }
-    // Add decorative canonical background chords for rich 63,779-arc visual feel
     var extra = [
       [0, 18], [0, 42], [1, 57], [4, 39], [18, 41], [18, 57],
       [22, 39], [22, 42], [22, 44], [23, 57], [26, 65], [27, 45],
@@ -407,20 +562,49 @@
     }
   }
 
+  function recomputeUnlocks() {
+    var byId = {};
+    for (var i = 0; i < chainShards.length; i++) {
+      byId[chainShards[i].id] = chainShards[i];
+    }
+    for (var j = 0; j < chainShards.length; j++) {
+      var sh = chainShards[j];
+      sh.parentNode = sh.parentId ? (byId[sh.parentId] || chainShards[0]) : null;
+      sh.unlocked = sh.connected || !sh.parentId || Boolean(sh.parentNode && sh.parentNode.connected);
+    }
+  }
+
+  function getNextUnlockedTarget() {
+    for (var i = 0; i < chainShards.length; i++) {
+      var sh = chainShards[i];
+      if (!sh.connected && sh.unlocked) return sh;
+    }
+    return null;
+  }
+
+  function getConnectedCounts() {
+    var total = Math.max(1, chainShards.length - 1);
+    var done = 0;
+    for (var i = 1; i < chainShards.length; i++) {
+      if (chainShards[i].connected) done += 1;
+    }
+    return { done: done, total: total };
+  }
+
   function loadLevel(lvl, withIntro) {
     state.level = Math.max(1, Math.floor(Number(lvl) || 1));
     if (state.level > state.highestLevel) state.highestLevel = state.level;
     saveState();
 
-    currentChain = DATA.getChainForLevel(state.level);
+    currentStage = resolveStageGraph(state.level, state.modeDepth);
     shards = [];
     chainShards = [];
     patchedChords = [];
+    patchBeams = [];
     bombs = [];
     particles = [];
     popups = [];
-    nextChainIdx = 1;
-    lastSafeIdx = 0;
+    streetDecor = [];
     bombsDefused = 0;
     scrollsEarned = 0;
     senseCharges = 3;
@@ -430,82 +614,112 @@
     levelScore = 0;
     decoyHits = 0;
     levelComplete = false;
+    versePopupOpen = false;
+    if (els.versePopup) els.versePopup.hidden = true;
+    if (versePopupTimer) { global.clearTimeout(versePopupTimer); versePopupTimer = null; }
     swing.active = false;
     swing.anchor = null;
 
-    var nodes = currentChain.nodes;
-    var gapX = Math.max(230, Math.min(310, 275));
-    var baseY = 340;
+    var nodes = currentStage.nodes || [];
+    var decoys = currentStage.decoys || [];
+    var maxDecoys = state.level === 1 ? 2 : (state.modeDepth === 1 ? 3 : 4);
+    var activeDecoys = decoys.slice(0, maxDecoys);
 
-    // Place True Chain Shards
+    // Interleave decoys cleanly into the city street slots so buildings & vehicles never overlap
+    var slots = [];
+    var decoyIdx = 0;
     for (var i = 0; i < nodes.length; i++) {
-      var node = nodes[i];
-      var waveY = Math.sin(i * 1.15) * 95 - (i % 2 === 0 ? 15 : 55);
-      var sx = 170 + i * gapX;
-      var sy = baseY + waveY;
-      var shardObj = {
-        id: 'chain-' + i,
-        chainIdx: i,
-        isDecoy: false,
-        ref: node.ref,
-        bookIdx: node.bookIdx,
-        text: node.text,
-        linkInsight: node.linkInsight,
-        x: sx,
-        y: sy,
-        baseY: sy,
-        r: 34,
-        w: 84,
-        h: 110,
-        patched: i === 0,
-        bobPhase: i * 0.9,
-        hue: (i * 44 + 28) % 360
-      };
-      shards.push(shardObj);
-      chainShards.push(shardObj);
+      slots.push({ isDecoy: false, node: nodes[i], order: i });
+      if (decoyIdx < activeDecoys.length && i > 0 && (i % 2 === 1 || i === nodes.length - 1)) {
+        slots.push({ isDecoy: true, decoy: activeDecoys[decoyIdx], order: decoyIdx });
+        decoyIdx += 1;
+      }
+    }
+    while (decoyIdx < activeDecoys.length) {
+      slots.push({ isDecoy: true, decoy: activeDecoys[decoyIdx], order: decoyIdx });
+      decoyIdx += 1;
     }
 
-    // Place Decoy Shards artfully between chain nodes
-    var decoyOffset = (state.level * 3) % DECOY_POOL.length;
-    for (var d = 0; d < nodes.length - 1; d++) {
-      if (state.level === 1 && d % 2 === 1) continue; // gentler intro level
-      var dec = DECOY_POOL[(decoyOffset + d) % DECOY_POOL.length];
-      var midX = (chainShards[d].x + chainShards[d + 1].x) * 0.5 + (d % 2 === 0 ? 18 : -18);
-      var altSign = d % 2 === 0 ? -1 : 1;
-      var midY = ((chainShards[d].y + chainShards[d + 1].y) * 0.5) + altSign * 115;
-      midY = Math.max(150, Math.min(470, midY));
-      shards.push({
-        id: 'decoy-' + d,
-        chainIdx: -1,
-        isDecoy: true,
-        ref: dec.ref,
-        bookIdx: dec.bookIdx,
-        text: dec.text,
-        decoyHint: dec.decoyHint,
-        x: midX,
-        y: midY,
-        baseY: midY,
-        r: 30,
-        w: 74,
-        h: 92,
+    var cursorX = 185;
+    for (var s = 0; s < slots.length; s++) {
+      var slot = slots[s];
+      var item = slot.isDecoy ? slot.decoy : slot.node;
+      var spec = getPropSpec(item.propKind || PROP_CYCLE[s % PROP_CYCLE.length], s);
+      if (s > 0) {
+        cursorX += spec.isVehicle ? 168 : 196;
+      }
+      var topY = spec.bottomY - spec.h;
+      var anchorY = topY - 6;
+      var canRoll = spec.isVehicle && (spec.kind === 'taxi' || spec.kind === 'van');
+
+      var obj = {
+        id: item.id || ((slot.isDecoy ? 'decoy-' : 'n') + s),
+        chainIdx: slot.isDecoy ? -1 : slot.order,
+        isDecoy: slot.isDecoy,
+        ref: item.ref,
+        bookIdx: item.bookIdx || 0,
+        text: item.text || '',
+        tier: slot.isDecoy ? 0 : (Number(item.tier) || (slot.order === 0 ? 1 : 2)),
+        parentId: slot.isDecoy ? null : (item.parentId || null),
+        parentRef: slot.isDecoy ? null : (item.parentRef || null),
+        parentText: slot.isDecoy ? '' : (item.parentText || ''),
+        linkInsight: slot.isDecoy ? '' : (item.linkInsight || ''),
+        decoyHint: slot.isDecoy ? (item.decoyHint || '') : '',
+        propKind: spec.kind,
+        isVehicle: spec.isVehicle,
+        crawlable: spec.crawlable,
+        roofPitch: spec.roofPitch,
+        x: cursorX,
+        baseX: cursorX,
+        y: anchorY,
+        topY: topY,
+        bottomY: spec.bottomY,
+        w: spec.w,
+        h: spec.h,
+        leftX: cursorX - spec.w * 0.5,
+        rightX: cursorX + spec.w * 0.5,
+        r: 34,
+        connected: !slot.isDecoy && (slot.order === 0 || !item.parentId),
+        unlocked: !slot.isDecoy && (slot.order === 0 || !item.parentId),
         inspected: false,
-        bobPhase: d * 1.4 + 0.5,
-        hue: 350
-      });
+        patrolRange: canRoll ? 34 : 0,
+        patrolVx: canRoll ? ((s % 2 === 0 ? 1 : -1) * 26) : 0,
+        hue: ((slot.order || s) * 44 + 28) % 360
+      };
+
+      shards.push(obj);
+      if (!slot.isDecoy) {
+        chainShards.push(obj);
+      }
+
+      if (s < slots.length - 1) {
+        streetDecor.push({
+          x: cursorX + spec.w * 0.5 + 42,
+          kind: s % 2 === 0 ? 'lamp' : 'tree'
+        });
+      }
     }
+
+    recomputeUnlocks();
 
     worldBounds.minX = -60;
-    worldBounds.maxX = chainShards[chainShards.length - 1].x + 260;
-    worldBounds.cloudFloorY = 665;
+    worldBounds.maxX = cursorX + 280;
+    worldBounds.groundY = STREET_Y;
+    worldBounds.cloudFloorY = 820;
 
-    // Position Hero on starting Shard 0
-    var startShard = chainShards[0];
-    hero.x = startShard.x;
-    hero.y = startShard.y - startShard.r - 18;
+    // Position Hero on starting Clocktower/Landmark Root Verse
+    var startProp = chainShards[0];
+    hero.x = startProp.x;
+    hero.y = startProp.topY - 24;
     hero.vx = 0;
     hero.vy = 0;
     hero.facing = 1;
-    hero.groundedShard = startShard;
+    hero.groundedProp = startProp;
+    hero.onStreet = false;
+    hero.wallClimb = null;
+    hero.airJumpsLeft = 1;
+    hero.coyoteTimer = 0;
+    hero.walkPhase = 0;
     hero.parachute = false;
     hero.zipping = false;
     hero.scarf = [];
@@ -514,9 +728,9 @@
     }
 
     camera.x = hero.x - viewW * 0.34;
-    camera.y = hero.y - viewH * 0.48;
+    camera.y = hero.y - viewH * 0.45;
 
-    buildIntroArches(currentChain);
+    buildIntroArches(currentStage);
 
     if (withIntro) {
       startIntroCinematic();
@@ -525,9 +739,10 @@
       els.introOverlay.hidden = true;
     }
 
+    syncDepthPills();
     syncHud();
     syncLevelSelect();
-    updateInsightPill(startShard);
+    updateInsightPill(startProp);
   }
 
   function startIntroCinematic() {
@@ -543,68 +758,91 @@
     if (!introActive) return;
     introActive = false;
     els.introOverlay.hidden = true;
-    var startShard = chainShards[0];
-    if (startShard) {
-      hero.x = startShard.x;
-      hero.y = startShard.y - startShard.r - 18;
+    var startProp = chainShards[0];
+    if (startProp) {
+      hero.x = startProp.x;
+      hero.y = startProp.topY - 24;
       hero.vx = 0;
       hero.vy = 0;
-      hero.groundedShard = startShard;
+      hero.groundedProp = startProp;
+      hero.onStreet = false;
+      hero.wallClimb = null;
+      hero.airJumpsLeft = 1;
     }
     playSfx('thwip');
   }
 
   // Insight Pill & HUD Sync
-  function updateInsightPill(shard) {
-    if (!currentChain) return;
-    var nextTarget = chainShards[nextChainIdx];
-    if (shard && !shard.isDecoy) {
-      els.insightRef.textContent = shard.ref + (nextTarget ? (' \u2192 ' + nextTarget.ref) : '');
-      els.insightText.textContent = shard.linkInsight || t('insightDefault');
+  function updateInsightPill(sh) {
+    if (!currentStage) return;
+    var nextTarget = getNextUnlockedTarget();
+    if (sh && !sh.isDecoy) {
+      els.insightRef.textContent = sh.ref + (nextTarget ? (' \u2192 ' + nextTarget.ref) : '');
+      els.insightText.textContent = sh.linkInsight || t('insightDefault');
     } else if (nextTarget) {
-      els.insightRef.textContent = nextTarget.ref;
+      els.insightRef.textContent = (nextTarget.parentRef ? nextTarget.parentRef + ' \u2192 ' : '') + nextTarget.ref;
       els.insightText.textContent = t('insightDefault');
     }
   }
 
+  function syncDepthPills() {
+    var allPills = document.querySelectorAll('.sws-depth-pill');
+    for (var i = 0; i < allPills.length; i++) {
+      var p = allPills[i];
+      var d = Number(p.getAttribute('data-depth'));
+      var active = d === state.modeDepth;
+      p.classList.toggle('active', active);
+      p.setAttribute('aria-pressed', active ? 'true' : 'false');
+    }
+  }
+
+  function setDepthMode(depth) {
+    var next = (depth === 3 || depth === 4) ? depth : 1;
+    if (next === state.modeDepth) return;
+    state.modeDepth = next;
+    saveState();
+    syncDepthPills();
+    loadLevel(state.level, false);
+    showToast((next === 1 ? t('mode1x') : (next === 3 ? t('mode3x') : t('mode4x'))), 1600);
+  }
+
   function syncHud() {
-    if (!currentChain) return;
-    var totalLinks = Math.max(1, chainShards.length - 1);
-    var patched = Math.max(0, nextChainIdx - 1);
-    var pct = Math.round((patched / totalLinks) * 100);
+    if (!currentStage) return;
+    var counts = getConnectedCounts();
+    var pct = Math.round((counts.done / counts.total) * 100);
 
     els.progressFill.style.width = pct + '%';
     els.progressKnob.style.left = pct + '%';
     els.progressBar.setAttribute('aria-valuenow', String(pct));
     els.levelLbl.textContent = t('levelPrefix') + ' ' + state.level;
-    els.chainName.textContent = currentChain.title;
+    els.chainName.textContent = currentStage.title;
 
-    els.valChords.textContent = patched + '/' + totalLinks;
+    els.valChords.textContent = counts.done + '/' + counts.total;
     els.valBombs.textContent = String(bombsDefused);
     els.valScrolls.textContent = String(scrollsEarned);
 
     els.senseCount.textContent = String(senseCharges);
     els.zipCount.textContent = String(zipCharges);
-    els.webmapCount.textContent = String(patched);
+    els.webmapCount.textContent = String(counts.done);
     els.senseBtn.classList.toggle('lit', senseTimer > 0);
   }
 
   // Target Selection in Aim Cone
   function findAimedTarget() {
-    var maxRange = 470;
+    var maxRange = 540;
     var best = null;
     var bestScore = Infinity;
     var ax = Math.cos(input.aimAngle);
     var ay = Math.sin(input.aimAngle);
 
-    // Check Distortion Bombs first (so player can wrap/defuse incoming threats)
+    // Check Distortion Bombs first
     for (var b = 0; b < bombs.length; b++) {
       var bomb = bombs[b];
       if (bomb.defused) continue;
       var bdx = bomb.x - hero.x;
       var bdy = bomb.y - hero.y;
       var bDist = Math.hypot(bdx, bdy);
-      if (bDist > 360 || bDist < 20) continue;
+      if (bDist > 380 || bDist < 20) continue;
       var bDot = (bdx / bDist) * ax + (bdy / bDist) * ay;
       if (bDot > 0.42) {
         var bScore = bDist * (1.25 - bDot * 0.55);
@@ -616,18 +854,18 @@
     }
     if (best) return best;
 
-    // Check Shards
+    // Check City Props (Buildings, Houses, Vehicles)
     for (var i = 0; i < shards.length; i++) {
       var sh = shards[i];
-      if (sh === hero.groundedShard) continue;
+      if (sh === hero.groundedProp) continue;
       var dx = sh.x - hero.x;
       var dy = sh.y - hero.y;
       var dist = Math.hypot(dx, dy);
-      if (dist > maxRange || dist < 35) continue;
+      if (dist > maxRange || dist < 28) continue;
       var dot = (dx / dist) * ax + (dy / dist) * ay;
-      if (dot < -0.15) continue;
-      // Gentle priority bonus for valid chain shards in cone
-      var bonus = sh.chainIdx === nextChainIdx ? 0.82 : 1.0;
+      if (dot < -0.18) continue;
+      var isReadyTarget = !sh.isDecoy && sh.unlocked && !sh.connected;
+      var bonus = isReadyTarget ? 0.72 : (sh.isDecoy ? 1.15 : 1.0);
       var score = dist * (1.35 - dot * 0.65) * bonus;
       if (score < bestScore) {
         bestScore = score;
@@ -635,15 +873,15 @@
       }
     }
 
-    // Fallback: if nothing in tight cone, pick closest forward shard in range
+    // Fallback: closest prop in range
     if (!best) {
       for (var j = 0; j < shards.length; j++) {
         var sh2 = shards[j];
-        if (sh2 === hero.groundedShard) continue;
+        if (sh2 === hero.groundedProp) continue;
         var dx2 = sh2.x - hero.x;
         var dy2 = sh2.y - hero.y;
         var d2 = Math.hypot(dx2, dy2);
-        if (d2 <= maxRange && d2 >= 35 && d2 < bestScore) {
+        if (d2 <= maxRange && d2 >= 28 && d2 < bestScore) {
           bestScore = d2;
           best = { type: 'shard', obj: sh2, dist: d2 };
         }
@@ -676,14 +914,215 @@
       y: y,
       text: text,
       color: color || '#fde68a',
-      life: 1.15,
-      maxLife: 1.15
+      life: 1.25,
+      maxLife: 1.25
     });
+  }
+
+  // Verse Connection Pop-Up Modal
+  function openVersePopup(sh) {
+    if (!els.versePopup) return;
+    versePopupOpen = true;
+    input.webHeld = false;
+    input.jumpHeld = false;
+    els.webBtn.classList.remove('active');
+    if (els.jumpBtn) els.jumpBtn.classList.remove('active');
+
+    var counts = getConnectedCounts();
+    var pRef = sh.parentRef || (sh.parentNode && sh.parentNode.ref) || currentStage.rootRef;
+    var pText = sh.parentText || (sh.parentNode && sh.parentNode.text) || '';
+
+    var isEn = state.lang === 'en';
+    els.vpKicker.textContent = '\uD83D\uDD78\uFE0F Tier ' + sh.tier + ' ' + (isEn ? 'Connected' : t('connectedTo')) + ' (' + counts.done + '/' + counts.total + ')';
+    els.vpTitle.textContent = pRef + ' \u21C4 ' + sh.ref;
+    els.vpQuote.textContent = '\u201C' + sh.text + '\u201D';
+    els.vpParent.innerHTML = pText
+      ? ('<strong>' + escapeHtml(pRef) + ':</strong> ' + escapeHtml(pText))
+      : ('<strong>' + escapeHtml(pRef) + '</strong>');
+    els.vpInsight.textContent = sh.linkInsight || '';
+    els.vpContinue.textContent = t('popupContinue');
+
+    if (versePopupTimer) {
+      global.clearTimeout(versePopupTimer);
+      versePopupTimer = null;
+    }
+
+    if (state.autoClosePopup) {
+      els.vpAutobar.hidden = false;
+      versePopupAutoStart = performance.now();
+      els.vpAutofill.style.transform = 'scaleX(1)';
+      versePopupTimer = global.setTimeout(closeVersePopup, 4000);
+    } else {
+      els.vpAutobar.hidden = true;
+    }
+
+    els.versePopup.hidden = false;
+    els.vpContinue.focus();
+  }
+
+  function closeVersePopup() {
+    if (!versePopupOpen) return;
+    if (versePopupTimer) {
+      global.clearTimeout(versePopupTimer);
+      versePopupTimer = null;
+    }
+    versePopupOpen = false;
+    els.versePopup.hidden = true;
+    lastFrameMs = performance.now();
+
+    var counts = getConnectedCounts();
+    if (counts.done >= counts.total) {
+      completeCurrentLevel();
+    }
+  }
+
+  // Connect Node (via Shoot, Land, Crawl, or Zip)
+  function connectNode(sh, triggerKind) {
+    if (!sh || sh.isDecoy || sh.connected) return false;
+    if (!sh.unlocked) {
+      var pRef = sh.parentRef || (sh.parentNode && sh.parentNode.ref) || currentStage.rootRef;
+      showToast(t('lockedTierMsg', { parentRef: pRef }), 2200);
+      return false;
+    }
+
+    sh.connected = true;
+    var parent = sh.parentNode || chainShards[0];
+    if (parent) {
+      patchedChords.push({ a: parent, b: sh, hue: sh.hue, born: performance.now() });
+    }
+    scrollsEarned += 1;
+    state.totalScrolls += 1;
+    levelScore += 150;
+
+    recomputeUnlocks();
+
+    playSfx('chime', sh.chainIdx);
+    spawnParticles(sh.x, sh.topY, '#fde68a', 22, 230);
+    addPopup(sh.x, sh.topY - 28, '+150 \uD83D\uDD78\uFE0F', '#fde68a');
+    updateInsightPill(sh);
+    syncHud();
+    saveState();
+
+    if (triggerKind === 'shoot') {
+      patchBeams.push({
+        x1: hero.x + hero.facing * 5,
+        y1: hero.y - 6,
+        x2: sh.x,
+        y2: sh.y,
+        life: 0.65,
+        maxLife: 0.65
+      });
+    }
+
+    openVersePopup(sh);
+    return true;
+  }
+
+  function perchOnProp(prop) {
+    if (!prop) return;
+    if (prop.isDecoy) {
+      decoyHits += 1;
+      prop.inspected = true;
+      hero.groundedProp = null;
+      hero.onStreet = false;
+      hero.wallClimb = null;
+      hero.vy = -440;
+      hero.vx = (hero.x < prop.x ? -1 : 1) * 150;
+      hero.airJumpsLeft = 1;
+      playSfx('bounce');
+      spawnParticles(prop.x, prop.topY, '#fb7185', 10, 140);
+      showToast(t('decoyBounce') + ' ' + prop.decoyHint, 3200);
+      return;
+    }
+
+    hero.groundedProp = prop;
+    hero.onStreet = false;
+    hero.wallClimb = null;
+    hero.x = Math.max(prop.leftX + 10, Math.min(prop.rightX - 10, hero.x));
+    hero.y = prop.topY - 24;
+    hero.vx = 0;
+    hero.vy = 0;
+    hero.airJumpsLeft = 1;
+
+    if (!prop.connected) {
+      if (prop.unlocked) {
+        connectNode(prop, 'land');
+      } else {
+        var pRef = prop.parentRef || (prop.parentNode && prop.parentNode.ref) || currentStage.rootRef;
+        showToast(t('lockedTierMsg', { parentRef: pRef }), 2200);
+      }
+    }
+  }
+
+  // Spider-Man Jump, Mid-Air Web-Boost, Wall-Jump & Swing-Vault
+  function beginJumpAction() {
+    if (introActive || paused || levelComplete || versePopupOpen) return;
+    ensureAudio();
+    input.jumpHeld = true;
+    input.jumpHoldTime = 0;
+    if (els.jumpBtn) els.jumpBtn.classList.add('active');
+
+    if (swing.active && swing.anchor) {
+      // Holding reels up web; quick tap (<0.22s) vaults off on release
+      return;
+    }
+
+    if (hero.wallClimb) {
+      var side = hero.wallClimb.side;
+      hero.wallClimb = null;
+      hero.vx = side * 280;
+      hero.vy = -590;
+      hero.facing = side;
+      hero.airJumpsLeft = 1;
+      playSfx('jump');
+      spawnParticles(hero.x, hero.y, '#22d3ee', 10, 160);
+      return;
+    }
+
+    if (hero.groundedProp || hero.onStreet || hero.coyoteTimer > 0) {
+      hero.groundedProp = null;
+      hero.onStreet = false;
+      hero.coyoteTimer = 0;
+      hero.vy = -590;
+      if (Math.abs(input.joyX) > 0.15) hero.vx = input.joyX * 260;
+      hero.airJumpsLeft = 1;
+      playSfx('jump');
+      spawnParticles(hero.x, hero.y + 18, '#67e8f9', 8, 120);
+      return;
+    }
+
+    if (hero.airJumpsLeft > 0) {
+      hero.airJumpsLeft = 0;
+      hero.vy = -560;
+      if (Math.abs(input.joyX) > 0.15) hero.vx = input.joyX * 290;
+      playSfx('zip');
+      spawnParticles(hero.x, hero.y + 18, '#22d3ee', 14, 195);
+      addPopup(hero.x, hero.y + 14, '\u2B06 WEB-BOOST!', '#67e8f9');
+    }
+  }
+
+  function releaseJumpAction() {
+    var heldTime = input.jumpHoldTime;
+    input.jumpHeld = false;
+    input.jumpHoldTime = 0;
+    if (els.jumpBtn) els.jumpBtn.classList.remove('active');
+
+    if (swing.active && swing.anchor && heldTime > 0 && heldTime < 0.22 && !introActive && !paused && !versePopupOpen) {
+      swing.active = false;
+      swing.anchor = null;
+      input.webHeld = false;
+      els.webBtn.classList.remove('active');
+      hero.vy = -590;
+      hero.vx += hero.facing * 95;
+      hero.airJumpsLeft = 1;
+      playSfx('zip');
+      spawnParticles(hero.x, hero.y + 12, '#22d3ee', 12, 180);
+    }
   }
 
   // Grapple / Web Action
   function beginWebAction() {
-    if (introActive || paused || levelComplete) return;
+    if (introActive || paused || levelComplete || versePopupOpen) return;
     ensureAudio();
     input.webHeld = true;
     els.webBtn.classList.add('active');
@@ -703,7 +1142,7 @@
       if (senseCharges < 5) senseCharges += 1;
       playSfx('defuse');
       spawnParticles(bomb.x, bomb.y, '#67e8f9', 16, 210);
-      addPopup(bomb.x, bomb.y - 16, '+75 🛡️', '#67e8f9');
+      addPopup(bomb.x, bomb.y - 16, '+75 \uD83D\uDEE1\uFE0F', '#67e8f9');
       showToast(t('bombDefused'), 1900);
       syncHud();
       saveState();
@@ -711,23 +1150,38 @@
     }
 
     var sh = target.obj;
-    hero.groundedShard = null;
+
+    // Immediately shoot-to-connect if valid & unlocked!
+    if (!sh.isDecoy && sh.unlocked && !sh.connected) {
+      playSfx('thwip');
+      connectNode(sh, 'shoot');
+      return;
+    }
+
+    if (!sh.isDecoy && !sh.unlocked) {
+      var pRef = sh.parentRef || (sh.parentNode && sh.parentNode.ref) || currentStage.rootRef;
+      showToast(t('lockedTierMsg', { parentRef: pRef }), 2200);
+    }
+
+    // Attach real pendulum web swing to building/house/car!
+    hero.groundedProp = null;
+    hero.onStreet = false;
+    hero.wallClimb = null;
     hero.parachute = false;
+    hero.airJumpsLeft = 1;
     swing.active = true;
     swing.anchor = sh;
     var dx = hero.x - sh.x;
     var dy = hero.y - sh.y;
-    swing.len = Math.max(85, Math.min(320, Math.hypot(dx, dy)));
+    swing.len = Math.max(60, Math.min(340, Math.hypot(dx, dy)));
     swing.phi = Math.atan2(dx, dy);
-    // Project linear velocity onto pendulum tangent: t = (cos(phi), -sin(phi))
     var tangV = hero.vx * Math.cos(swing.phi) - hero.vy * Math.sin(swing.phi);
-    // Give helpful initial swing kick if stationary on shard
-    if (Math.abs(tangV) < 120) {
-      tangV = (sh.x >= hero.x ? 1 : -1) * 240;
+    if (Math.abs(tangV) < 130) {
+      tangV = (sh.x >= hero.x ? 1 : -1) * 245;
     }
     swing.omega = tangV / swing.len;
     playSfx('thwip');
-    spawnParticles(sh.x, sh.y, '#e0f2fe', 7, 110);
+    spawnParticles(sh.x, sh.y, '#e0f2fe', 8, 120);
   }
 
   function releaseWebAction() {
@@ -736,20 +1190,20 @@
     if (!swing.active) return;
 
     var tangV = swing.omega * swing.len;
-    hero.vx = tangV * Math.cos(swing.phi) * 1.16;
-    hero.vy = -tangV * Math.sin(swing.phi) * 1.16 - 95;
-    // Slight directional boost from joystick
+    hero.vx = tangV * Math.cos(swing.phi) * 1.15;
+    hero.vy = -tangV * Math.sin(swing.phi) * 1.15 - 105;
     if (Math.abs(input.joyX) > 0.15 || Math.abs(input.joyY) > 0.15) {
-      hero.vx += input.joyX * 130;
+      hero.vx += input.joyX * 135;
       hero.vy += input.joyY * 90;
     }
+    hero.airJumpsLeft = 1;
     swing.active = false;
     swing.anchor = null;
   }
 
   // Abilities: Sense, Zip, Web Map
   function triggerSense() {
-    if (introActive || paused || levelComplete) return;
+    if (introActive || paused || levelComplete || versePopupOpen) return;
     if (senseCharges <= 0) {
       showToast(t('noSenseLeft'), 2000);
       return;
@@ -757,9 +1211,9 @@
     senseCharges -= 1;
     senseTimer = 6.5;
     playSfx('sense');
-    var nextTarget = chainShards[nextChainIdx];
+    var nextTarget = getNextUnlockedTarget();
     if (nextTarget) {
-      updateInsightPill(chainShards[nextChainIdx - 1] || chainShards[0]);
+      updateInsightPill(nextTarget.parentNode || chainShards[0]);
       els.insightPill.setAttribute('aria-expanded', 'true');
       showToast(nextTarget.ref + ' — ' + (nextTarget.linkInsight || ''), 2800);
     }
@@ -767,18 +1221,21 @@
   }
 
   function triggerZip() {
-    if (introActive || paused || levelComplete) return;
+    if (introActive || paused || levelComplete || versePopupOpen) return;
     if (zipCharges <= 0) {
       showToast(t('noZipLeft'), 1800);
       return;
     }
     var target = findAimedTarget();
-    var dest = (target && target.type === 'shard') ? target.obj : chainShards[nextChainIdx];
+    var dest = (target && target.type === 'shard') ? target.obj : getNextUnlockedTarget();
     if (!dest) return;
 
     zipCharges -= 1;
     swing.active = false;
-    hero.groundedShard = null;
+    swing.anchor = null;
+    hero.groundedProp = null;
+    hero.onStreet = false;
+    hero.wallClimb = null;
     hero.parachute = false;
     hero.zipping = true;
     hero.zipTarget = dest;
@@ -788,50 +1245,32 @@
     syncHud();
   }
 
-  // Patching & Decoy Logic
-  function patchChainShard(sh) {
-    if (sh.patched) return;
-    sh.patched = true;
-    var prev = chainShards[nextChainIdx - 1];
-    if (prev) {
-      patchedChords.push({ a: prev, b: sh, hue: sh.hue, born: performance.now() });
-    }
-    lastSafeIdx = sh.chainIdx;
-    nextChainIdx += 1;
-    scrollsEarned += 1;
-    state.totalScrolls += 1;
-    levelScore += 100;
-    playSfx('chime', sh.chainIdx);
-    spawnParticles(sh.x, sh.y, '#fde68a', 20, 220);
-    addPopup(sh.x, sh.y - 36, t('chordPatched') + ' +100', '#fde68a');
-    updateInsightPill(sh);
-    syncHud();
-    saveState();
-
-    if (nextChainIdx >= chainShards.length) {
-      completeCurrentLevel();
-    }
-  }
-
   function completeCurrentLevel() {
     levelComplete = true;
     swing.active = false;
     input.webHeld = false;
     els.webBtn.classList.remove('active');
+    state.completedLevels[state.level + ':' + state.modeDepth] = true;
     state.completedLevels[state.level] = true;
     saveState();
 
-    var masteredCount = Object.keys(state.completedLevels).length;
+    var masteredCount = 0;
+    for (var k in state.completedLevels) {
+      if (Object.prototype.hasOwnProperty.call(state.completedLevels, k) && String(k).indexOf(':') === -1) {
+        masteredCount += 1;
+      }
+    }
     var accuracyPct = Math.max(70, Math.round(100 - decoyHits * 6));
     if (typeof global.bdaReportProgress === 'function') {
-      global.bdaReportProgress('scripture-web-swinger', masteredCount, 8, accuracyPct);
+      global.bdaReportProgress('scripture-web-swinger', Math.max(1, masteredCount), 8, accuracyPct);
     }
 
     playSfx('victory');
     renderCircleDiagram(els.completeCanvas, 260, chainShards, true);
 
+    var counts = getConnectedCounts();
     els.completeMetrics.innerHTML =
-      '<div class="sws-metric-pill"><span>' + t('chordsLbl') + '</span><strong>' + (chainShards.length - 1) + '/' + (chainShards.length - 1) + '</strong></div>' +
+      '<div class="sws-metric-pill"><span>' + t('chordsLbl') + '</span><strong>' + counts.done + '/' + counts.total + '</strong></div>' +
       '<div class="sws-metric-pill"><span>' + t('bombsLbl') + '</span><strong>' + bombsDefused + '</strong></div>' +
       '<div class="sws-metric-pill"><span>' + t('scrollsLbl') + '</span><strong>' + scrollsEarned + '</strong></div>';
 
@@ -839,20 +1278,20 @@
   }
 
   function spawnBomb() {
-    if (introActive || paused || levelComplete) return;
+    if (introActive || paused || levelComplete || versePopupOpen) return;
     var maxBombs = state.level <= 2 ? 2 : Math.min(5, 2 + Math.floor(state.level / 3));
     var activeCount = bombs.filter(function (b) { return !b.defused; }).length;
     if (activeCount >= maxBombs) return;
 
     var fromRight = Math.random() < 0.72;
     var sx = hero.x + (fromRight ? viewW * 0.62 : -viewW * 0.48);
-    var sy = Math.max(110, Math.min(500, hero.y + (Math.random() - 0.5) * 220));
-    var spd = 125 + Math.min(140, state.level * 10);
+    var sy = Math.max(120, Math.min(STREET_Y - 70, hero.y + (Math.random() - 0.5) * 200));
+    var spd = 120 + Math.min(130, state.level * 9);
     bombs.push({
       x: sx,
       y: sy,
       vx: (fromRight ? -1 : 1) * spd,
-      vy: (hero.y - sy) * 0.25,
+      vy: (hero.y - sy) * 0.2,
       r: 17,
       spin: 0,
       defused: false
@@ -864,6 +1303,15 @@
   // Physics Step
   function stepPhysics(dt) {
     if (paused || levelComplete) return;
+
+    if (versePopupOpen) {
+      if (state.autoClosePopup && !els.vpAutobar.hidden) {
+        var elapsed = performance.now() - versePopupAutoStart;
+        var frac = Math.max(0, Math.min(1, 1 - elapsed / 4000));
+        els.vpAutofill.style.transform = 'scaleX(' + frac.toFixed(3) + ')';
+      }
+      return;
+    }
 
     // Intro progression
     if (introActive) {
@@ -911,6 +1359,9 @@
       }
     }
 
+    if (input.jumpHeld) input.jumpHoldTime += dt;
+    if (hero.coyoteTimer > 0) hero.coyoteTimer = Math.max(0, hero.coyoteTimer - dt);
+
     // Ability timers
     if (senseTimer > 0) {
       senseTimer = Math.max(0, senseTimer - dt);
@@ -924,86 +1375,160 @@
         syncHud();
       }
     }
-
     if (hero.hurtTimer > 0) hero.hurtTimer = Math.max(0, hero.hurtTimer - dt);
 
-    // Floating shard bobbing
-    var nowSec = performance.now() * 0.001;
-    for (var s = 0; s < shards.length; s++) {
-      shards[s].y = shards[s].baseY + Math.sin(nowSec * 1.7 + shards[s].bobPhase) * 6;
+    // Gently cruise taxis & vans along the 2.5D avenue
+    for (var shIdx = 0; shIdx < shards.length; shIdx++) {
+      var pr = shards[shIdx];
+      if (pr.patrolRange > 0 && pr.patrolVx !== 0) {
+        var deltaX = pr.patrolVx * dt;
+        pr.x += deltaX;
+        if (pr.x > pr.baseX + pr.patrolRange) {
+          pr.x = pr.baseX + pr.patrolRange;
+          pr.patrolVx = -Math.abs(pr.patrolVx);
+        } else if (pr.x < pr.baseX - pr.patrolRange) {
+          pr.x = pr.baseX - pr.patrolRange;
+          pr.patrolVx = Math.abs(pr.patrolVx);
+        }
+        pr.leftX = pr.x - pr.w * 0.5;
+        pr.rightX = pr.x + pr.w * 0.5;
+        if (hero.groundedProp === pr) {
+          hero.x += deltaX;
+        }
+      }
     }
+
+    var prevHeroY = hero.y;
 
     // Zip Dash
     if (hero.zipping && hero.zipTarget) {
       hero.zipTimer -= dt;
       var zt = hero.zipTarget;
       var tx = zt.x;
-      var ty = zt.y - zt.r - 18;
+      var ty = zt.topY - 24;
       hero.x += (tx - hero.x) * Math.min(1, dt * 15);
       hero.y += (ty - hero.y) * Math.min(1, dt * 15);
       if (hero.zipTimer <= 0 || Math.hypot(tx - hero.x, ty - hero.y) < 18) {
         hero.zipping = false;
         hero.x = tx;
         hero.y = ty;
-        hero.vx = 0;
-        hero.vy = 0;
-        if (zt.isDecoy) {
-          decoyHits += 1;
-          hero.vy = -340;
-          playSfx('bounce');
-          showToast(t('decoyBounce') + ' ' + zt.decoyHint, 3200);
-        } else {
-          hero.groundedShard = zt;
-          if (zt.chainIdx === nextChainIdx) patchChainShard(zt);
-        }
+        perchOnProp(zt);
       }
     } else if (hero.parachute && hero.parachuteTarget) {
       var pt = hero.parachuteTarget;
       var ptx = pt.x;
-      var pty = pt.y - pt.r - 18;
+      var pty = pt.topY - 24;
       hero.x += (ptx - hero.x) * Math.min(1, dt * 4.5);
       hero.y += (pty - hero.y) * Math.min(1, dt * 4.5);
       if (Math.hypot(ptx - hero.x, pty - hero.y) < 16) {
         hero.parachute = false;
-        hero.groundedShard = pt;
-        hero.vx = 0;
-        hero.vy = 0;
+        perchOnProp(pt);
       }
     } else if (swing.active && swing.anchor) {
-      // Real Pendulum Swing Physics
+      // Real Pendulum Swing + Web-Crawl Up / Rappel Down
       var anc = swing.anchor;
-      var pump = input.joyX * 4.8;
-      var alpha = -(GRAVITY / swing.len) * Math.sin(swing.phi) + pump;
-      swing.omega = (swing.omega + alpha * dt) * 0.996;
-      // Gentle rope reel-in when below anchor to keep arc buoyant
-      if (swing.len > 140 && Math.abs(swing.phi) < 0.9) {
-        swing.len -= 28 * dt;
-      }
-      swing.phi += swing.omega * dt;
-      // Prevent looping upside-down awkwardly; gently damp near horizontal-top
-      if (swing.phi > 2.35) { swing.phi = 2.35; swing.omega *= -0.45; }
-      if (swing.phi < -2.35) { swing.phi = -2.35; swing.omega *= -0.45; }
+      var reelUp = input.joyY < -0.25 || input.jumpHeld || input.keys.KeyW || input.keys.ArrowUp;
+      var rappelDown = input.joyY > 0.35 || input.keys.KeyS || input.keys.ArrowDown;
 
-      hero.x = anc.x + Math.sin(swing.phi) * swing.len;
-      hero.y = anc.y + Math.cos(swing.phi) * swing.len;
-      hero.vx = swing.omega * swing.len * Math.cos(swing.phi);
-      hero.vy = -swing.omega * swing.len * Math.sin(swing.phi);
-      if (Math.abs(hero.vx) > 15) hero.facing = hero.vx >= 0 ? 1 : -1;
-    } else if (hero.groundedShard) {
-      var gs = hero.groundedShard;
-      hero.x = gs.x;
-      hero.y = gs.y - gs.r - 18;
+      if (reelUp) {
+        swing.len -= 190 * dt;
+      } else if (rappelDown) {
+        swing.len = Math.min(340, swing.len + 155 * dt);
+      } else if (swing.len > 155 && Math.abs(swing.phi) < 0.85) {
+        swing.len -= 22 * dt;
+      }
+
+      if (swing.len <= 44) {
+        // Magnetically perch cleanly onto anchored building / house / car!
+        swing.active = false;
+        swing.anchor = null;
+        input.webHeld = false;
+        els.webBtn.classList.remove('active');
+        hero.x = anc.x;
+        hero.y = anc.topY - 24;
+        perchOnProp(anc);
+      } else {
+        var pump = input.joyX * 4.8;
+        var alpha = -(GRAVITY / swing.len) * Math.sin(swing.phi) + pump;
+        swing.omega = (swing.omega + alpha * dt) * 0.996;
+        swing.phi += swing.omega * dt;
+        if (swing.phi > 2.35) { swing.phi = 2.35; swing.omega *= -0.45; }
+        if (swing.phi < -2.35) { swing.phi = -2.35; swing.omega *= -0.45; }
+
+        hero.x = anc.x + Math.sin(swing.phi) * swing.len;
+        hero.y = anc.y + Math.cos(swing.phi) * swing.len;
+        if (hero.y > STREET_Y - 24) {
+          hero.y = STREET_Y - 24;
+        }
+        hero.vx = swing.omega * swing.len * Math.cos(swing.phi);
+        hero.vy = -swing.omega * swing.len * Math.sin(swing.phi);
+        if (Math.abs(hero.vx) > 15) hero.facing = hero.vx >= 0 ? 1 : -1;
+      }
+    } else if (hero.wallClimb) {
+      // Wall-Crawling up/down building facade
+      var wc = hero.wallClimb;
+      var wp = wc.prop;
+      var climbDir = 0;
+      if (input.joyY < -0.15 || input.keys.KeyW || input.keys.ArrowUp) climbDir = -1;
+      else if (input.joyY > 0.15 || input.keys.KeyS || input.keys.ArrowDown) climbDir = 1;
+
+      hero.x = wc.side === -1 ? wp.leftX - 13 : wp.rightX + 13;
+      hero.facing = wc.side === -1 ? 1 : -1;
       hero.vx = 0;
       hero.vy = 0;
-      if (Math.abs(input.joyX) > 0.25) hero.facing = input.joyX > 0 ? 1 : -1;
+
+      if (climbDir !== 0) {
+        hero.y += climbDir * 225 * dt;
+        hero.walkPhase += dt * 11;
+      }
+
+      if (hero.y <= wp.topY - 10) {
+        // Crawl smoothly over edge right onto the rooftop!
+        hero.wallClimb = null;
+        hero.x = wc.side === -1 ? wp.leftX + 18 : wp.rightX - 18;
+        perchOnProp(wp);
+      } else if (hero.y >= STREET_Y - 24) {
+        hero.wallClimb = null;
+        hero.onStreet = true;
+        hero.y = STREET_Y - 24;
+        hero.airJumpsLeft = 1;
+      } else if ((wc.side === -1 && input.joyX < -0.6) || (wc.side === 1 && input.joyX > 0.6)) {
+        // Peel off wall horizontally
+        hero.wallClimb = null;
+        hero.vx = input.joyX * 185;
+        hero.facing = input.joyX >= 0 ? 1 : -1;
+      }
+    } else if (hero.groundedProp) {
+      var gp = hero.groundedProp;
+      hero.vx = 0;
+      hero.vy = 0;
+      if (Math.abs(input.joyX) > 0.14) {
+        hero.x += input.joyX * 235 * dt;
+        hero.facing = input.joyX > 0 ? 1 : -1;
+        hero.walkPhase += dt * 12;
+      }
+      hero.y = gp.topY - 24;
+      if (hero.x < gp.leftX - 10 || hero.x > gp.rightX + 10) {
+        hero.groundedProp = null;
+        hero.coyoteTimer = 0.13;
+      }
+    } else if (hero.onStreet) {
+      hero.vx = 0;
+      hero.vy = 0;
+      if (Math.abs(input.joyX) > 0.14) {
+        hero.x += input.joyX * 285 * dt;
+        hero.facing = input.joyX > 0 ? 1 : -1;
+        hero.walkPhase += dt * 13;
+      }
+      hero.y = STREET_Y - 24;
     } else {
       // Airborne Ballistic Flight
       hero.vy += GRAVITY * dt;
       if (Math.abs(input.joyX) > 0.15) {
-        hero.vx += input.joyX * 260 * dt;
+        hero.vx += input.joyX * 280 * dt;
         hero.facing = input.joyX > 0 ? 1 : -1;
       }
-      hero.vx *= 0.995;
+      hero.vx *= 0.994;
       hero.x += hero.vx * dt;
       hero.y += hero.vy * dt;
     }
@@ -1012,60 +1537,70 @@
     if (hero.x < worldBounds.minX) { hero.x = worldBounds.minX; hero.vx = Math.abs(hero.vx) * 0.5; }
     if (hero.x > worldBounds.maxX) { hero.x = worldBounds.maxX; hero.vx = -Math.abs(hero.vx) * 0.5; }
 
-    // Shard Interactions (Patching & Landing & Decoy Bounce)
-    if (!hero.parachute && !hero.zipping) {
+    // Cityscape Collision: Rooftops, Cars, Wall-Crawl & Sidewalk/Street
+    if (!hero.parachute && !hero.zipping && !hero.groundedProp && !hero.onStreet && !hero.wallClimb) {
       for (var i = 0; i < shards.length; i++) {
         var sh = shards[i];
-        if (sh === hero.groundedShard) continue;
-        var dist = Math.hypot(hero.x - sh.x, hero.y - sh.y);
 
-        // Next valid chain shard patches cleanly on close swing-by OR landing!
-        if (!sh.isDecoy && sh.chainIdx === nextChainIdx && dist < sh.r + 30) {
-          patchChainShard(sh);
-          if (!swing.active && hero.vy >= -40) {
-            hero.groundedShard = sh;
-            hero.vx = 0;
-            hero.vy = 0;
-          }
+        // Close swing-by touch connects unlocked node cleanly
+        if (swing.active && !sh.isDecoy && sh.unlocked && !sh.connected && Math.hypot(hero.x - sh.x, hero.y - sh.y) < 42) {
+          connectNode(sh, 'swing');
           break;
         }
 
-        // Landing on top of any non-target shard
-        if (!swing.active && hero.vy > 0 && Math.abs(hero.x - sh.x) < sh.r + 16 &&
-            hero.y >= sh.y - sh.r - 24 && hero.y <= sh.y - sh.r + 20) {
-          if (sh.isDecoy) {
-            decoyHits += 1;
-            sh.inspected = true;
-            hero.vy = -440;
-            hero.vx = (hero.x < sh.x ? -1 : 1) * 140;
-            playSfx('bounce');
-            spawnParticles(sh.x, sh.y - sh.r, '#fb7185', 10, 140);
-            showToast(t('decoyBounce') + ' ' + sh.decoyHint, 3400);
-          } else {
-            hero.groundedShard = sh;
-            hero.x = sh.x;
-            hero.y = sh.y - sh.r - 18;
-            hero.vx = 0;
-            hero.vy = 0;
-          }
+        // Rooftop / Vehicle Hood Landing
+        if (!swing.active && hero.vy >= 0 && hero.x >= sh.leftX - 12 && hero.x <= sh.rightX + 12 &&
+            prevHeroY + 24 <= sh.topY + 18 && hero.y + 24 >= sh.topY - 4) {
+          perchOnProp(sh);
           break;
         }
+
+        // Building / House Wall-Crawl Engagement
+        if (!swing.active && sh.crawlable && hero.y > sh.topY + 4 && hero.y < STREET_Y - 12) {
+          if (Math.abs(hero.x - (sh.leftX - 12)) < 16 && (hero.vx > 8 || input.joyX > 0.25)) {
+            hero.wallClimb = { prop: sh, side: -1 };
+            hero.x = sh.leftX - 13;
+            hero.vx = 0;
+            hero.vy = 0;
+            hero.facing = 1;
+            hero.airJumpsLeft = 1;
+            break;
+          }
+          if (Math.abs(hero.x - (sh.rightX + 12)) < 16 && (hero.vx < -8 || input.joyX < -0.25)) {
+            hero.wallClimb = { prop: sh, side: 1 };
+            hero.x = sh.rightX + 13;
+            hero.vx = 0;
+            hero.vy = 0;
+            hero.facing = -1;
+            hero.airJumpsLeft = 1;
+            break;
+          }
+        }
+      }
+
+      // Grounded Street / Sidewalk Surface (0 bottomless falls!)
+      if (!hero.groundedProp && !hero.wallClimb && !swing.active && hero.y >= STREET_Y - 24 && hero.vy >= 0) {
+        hero.y = STREET_Y - 24;
+        hero.vy = 0;
+        hero.vx *= 0.65;
+        hero.onStreet = true;
+        hero.airJumpsLeft = 1;
       }
     }
 
-    // Cloud Floor Silk-Parachute Rescue
+    // Emergency Silk-Parachute Rescue fallback (safety guard only)
     if (hero.y > worldBounds.cloudFloorY && !hero.parachute) {
       swing.active = false;
       swing.anchor = null;
       hero.parachute = true;
-      hero.parachuteTarget = chainShards[lastSafeIdx] || chainShards[0];
+      hero.parachuteTarget = chainShards[0];
       playSfx('rescue');
       showToast(t('rescueMsg'), 2300);
     }
 
     // Bombs Update
     bombSpawnClock += dt;
-    var spawnInterval = Math.max(2.8, 6.2 - state.level * 0.25);
+    var spawnInterval = Math.max(3.0, 6.4 - state.level * 0.24);
     if (bombSpawnClock >= spawnInterval) {
       bombSpawnClock = 0;
       spawnBomb();
@@ -1087,7 +1622,9 @@
           swing.active = false;
           swing.anchor = null;
         }
-        hero.groundedShard = null;
+        hero.groundedProp = null;
+        hero.onStreet = false;
+        hero.wallClimb = null;
         hero.vy = -250;
         hero.vx = (hero.x < bm.x ? -1 : 1) * 190;
         playSfx('boom');
@@ -1096,6 +1633,12 @@
       } else if (Math.abs(bm.x - hero.x) > viewW * 1.4) {
         bombs.splice(b, 1);
       }
+    }
+
+    // Patch Beam decay
+    for (var pb = patchBeams.length - 1; pb >= 0; pb--) {
+      patchBeams[pb].life -= dt;
+      if (patchBeams[pb].life <= 0) patchBeams.splice(pb, 1);
     }
 
     // Dynamic Flowing Scarf Chain
@@ -1132,9 +1675,9 @@
 
     // Smooth Camera Follow
     var targetCamX = hero.x - viewW * 0.36;
-    var targetCamY = hero.y - viewH * 0.46;
-    targetCamX = Math.max(-140, Math.min(worldBounds.maxX - viewW * 0.75, targetCamX));
-    targetCamY = Math.max(-120, Math.min(220, targetCamY));
+    var targetCamY = hero.y - viewH * 0.48;
+    targetCamX = Math.max(-100, Math.min(worldBounds.maxX - viewW * 0.72, targetCamX));
+    targetCamY = Math.max(-110, Math.min(STREET_Y + 125 - viewH * 0.85, targetCamY));
     camera.x += (targetCamX - camera.x) * Math.min(1, dt * 6.5);
     camera.y += (targetCamY - camera.y) * Math.min(1, dt * 5.2);
   }
@@ -1148,9 +1691,9 @@
     var ribbon = season ? season.ribbon : '#0F766E';
     return {
       isLight: isLight,
-      top: isLight ? '#1e3a5f' : '#050814',
-      mid: isLight ? '#3b6998' : accent,
-      horizon: isLight ? '#d8e6f3' : '#0f172a',
+      top: isLight ? '#2563eb' : '#050814',
+      mid: isLight ? '#60a5fa' : accent,
+      horizon: isLight ? '#fde68a' : '#131d36',
       accent: accent,
       gold: gold,
       ribbon: ribbon
@@ -1174,7 +1717,7 @@
     // 1. Sky Gradient + Liturgical Aurora Tint
     var skyGrad = wCtx.createLinearGradient(0, 0, 0, viewH);
     skyGrad.addColorStop(0, pal.top);
-    skyGrad.addColorStop(0.55, pal.mid);
+    skyGrad.addColorStop(0.58, pal.mid);
     skyGrad.addColorStop(1, pal.horizon);
     wCtx.fillStyle = skyGrad;
     wCtx.fillRect(0, 0, viewW, viewH);
@@ -1191,7 +1734,7 @@
     for (var i = 0; i < stars.length; i++) {
       var st = stars[i];
       var tw = 0.45 + 0.55 * Math.sin(nowSec * st.speed + st.phase);
-      wCtx.fillStyle = 'rgba(255, 250, 230, ' + (pal.isLight ? tw * 0.35 : tw * 0.85) + ')';
+      wCtx.fillStyle = 'rgba(255, 250, 230, ' + (pal.isLight ? tw * 0.25 : tw * 0.85) + ')';
       wCtx.beginPath();
       wCtx.arc(st.x * viewW, st.y * viewH, st.r, 0, Math.PI * 2);
       wCtx.fill();
@@ -1206,17 +1749,17 @@
       return;
     }
 
-    // 3. Distant 2.5D Citadel Skyline Silhouette Parallax
-    wCtx.fillStyle = pal.isLight ? 'rgba(15, 23, 42, 0.22)' : 'rgba(5, 8, 20, 0.65)';
+    // 3. Distant 2.5D Skyline Silhouette Parallax
+    wCtx.fillStyle = pal.isLight ? 'rgba(30, 58, 138, 0.22)' : 'rgba(6, 11, 26, 0.72)';
     for (var s = 0; s < citySpireCache.length; s++) {
       var sp = citySpireCache[s];
-      var sx = ((sp.x - camera.x * 0.22) % (viewW + 400) + (viewW + 400)) % (viewW + 400) - 120;
-      var sy = viewH - sp.h * 0.72;
+      var sx = ((sp.x - camera.x * 0.22) % (viewW + 420) + (viewW + 420)) % (viewW + 420) - 120;
+      var sy = viewH - sp.h * 0.82;
       wCtx.fillRect(sx, sy, sp.w, sp.h);
       if (sp.spire) {
         wCtx.beginPath();
         wCtx.moveTo(sx, sy);
-        wCtx.lineTo(sx + sp.w * 0.5, sy - 34);
+        wCtx.lineTo(sx + sp.w * 0.5, sy - 30);
         wCtx.lineTo(sx + sp.w, sy);
         wCtx.closePath();
         wCtx.fill();
@@ -1231,45 +1774,67 @@
     fCtx.save();
     fCtx.translate(-camera.x, -camera.y);
 
-    // Cloud Rescue Floor
-    var cloudY = worldBounds.cloudFloorY;
+    // High Sky Clouds
     for (var cl = 0; cl < clouds.length; cl++) {
       var cObj = clouds[cl];
-      var cx = cObj.x + ((nowSec * cObj.speed) % 400);
-      var cy = cloudY + cObj.yOffset;
-      wCtx.fillStyle = pal.isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(226, 232, 240, 0.22)';
+      var cx = cObj.x + ((nowSec * cObj.speed) % 420);
+      var cy = cObj.yOffset;
+      wCtx.fillStyle = pal.isLight ? 'rgba(255, 255, 255, 0.65)' : 'rgba(226, 232, 240, 0.1)';
       wCtx.beginPath();
-      wCtx.ellipse(cx, cy, cObj.w * 0.5, cObj.h * 0.5, 0, 0, Math.PI * 2);
+      wCtx.ellipse(cx, cy, cObj.w * 0.5, cObj.h * 0.45, 0, 0, Math.PI * 2);
       wCtx.fill();
     }
 
-    // 4. Patched Cross-Reference Chords (Luminous Rainbow Arcs!)
+    // 4. 2.5D City Sidewalk & Paved Avenue Street
+    drawCityStreet(pal, nowSec);
+
+    // 5. Dotted Guide Threads for Unlocked Unconnected Nodes (2.5D tree visualization!)
+    for (var gIdx = 0; gIdx < chainShards.length; gIdx++) {
+      var nd = chainShards[gIdx];
+      if (nd.unlocked && !nd.connected && nd.parentNode) {
+        var pnd = nd.parentNode;
+        var gmx = (pnd.x + nd.x) * 0.5;
+        var gmy = Math.min(pnd.y, nd.y) - 85;
+        wCtx.save();
+        wCtx.setLineDash([6, 8]);
+        wCtx.lineDashOffset = -nowSec * 28;
+        wCtx.strokeStyle = 'rgba(34, 211, 238, 0.58)';
+        wCtx.lineWidth = 2.2;
+        wCtx.beginPath();
+        wCtx.moveTo(pnd.x, pnd.y - 10);
+        wCtx.quadraticCurveTo(gmx, gmy, nd.x, nd.y - 10);
+        wCtx.stroke();
+        wCtx.restore();
+      }
+    }
+
+    // 6. Patched Cross-Reference Chords (Luminous Rainbow Arcs!)
     for (var ch = 0; ch < patchedChords.length; ch++) {
       var chord = patchedChords[ch];
       var mx = (chord.a.x + chord.b.x) * 0.5;
-      var my = Math.min(chord.a.y, chord.b.y) - 95;
+      var my = Math.min(chord.a.y, chord.b.y) - 105;
       gCtx.strokeStyle = 'hsla(' + chord.hue + ', 92%, 64%, 0.78)';
-      gCtx.lineWidth = 4;
+      gCtx.lineWidth = 4.2;
       gCtx.beginPath();
       gCtx.moveTo(chord.a.x, chord.a.y - 10);
       gCtx.quadraticCurveTo(mx, my, chord.b.x, chord.b.y - 10);
       gCtx.stroke();
 
       wCtx.strokeStyle = '#ffffff';
-      wCtx.lineWidth = 1.4;
+      wCtx.lineWidth = 1.5;
       wCtx.beginPath();
       wCtx.moveTo(chord.a.x, chord.a.y - 10);
       wCtx.quadraticCurveTo(mx, my, chord.b.x, chord.b.y - 10);
       wCtx.stroke();
     }
 
-    // Sense Guiding Laser to Next True Shard
-    var trueTarget = chainShards[nextChainIdx];
+    // Sense Guiding Laser to Next Unlocked Target
+    var trueTarget = getNextUnlockedTarget();
     if (senseTimer > 0 && trueTarget) {
       gCtx.save();
       gCtx.setLineDash([8, 8]);
-      gCtx.strokeStyle = 'rgba(253, 230, 138, 0.85)';
-      gCtx.lineWidth = 3;
+      gCtx.strokeStyle = 'rgba(253, 230, 138, 0.9)';
+      gCtx.lineWidth = 3.2;
       gCtx.beginPath();
       gCtx.moveTo(hero.x, hero.y);
       gCtx.lineTo(trueTarget.x, trueTarget.y);
@@ -1277,16 +1842,21 @@
       gCtx.restore();
     }
 
-    // 5. Render 2.5D Scripture Shard Citadel Towers
+    // 7. Render 2.5D Buildings, Houses, Shops & Vehicles (No Vertical Pipes!)
     var aimed = findAimedTarget();
-    for (var k = 0; k < shards.length; k++) {
-      var sh = shards[k];
-      var isTarget = !sh.isDecoy && sh.chainIdx === nextChainIdx;
-      var isAimed = aimed && aimed.type === 'shard' && aimed.obj === sh;
-      drawShardTower(sh, isTarget, isAimed, nowSec);
+    // Draw non-vehicle buildings first, then street vehicles in front!
+    for (var pass = 0; pass < 2; pass++) {
+      var drawVehicles = pass === 1;
+      for (var k = 0; k < shards.length; k++) {
+        var sh = shards[k];
+        if (Boolean(sh.isVehicle) !== drawVehicles) continue;
+        var isTarget = !sh.isDecoy && sh.unlocked && !sh.connected;
+        var isAimed = aimed && aimed.type === 'shard' && aimed.obj === sh;
+        drawCityProp(sh, isTarget, isAimed, nowSec, pal);
+      }
     }
 
-    // 6. Distortion Bombs
+    // 8. Distortion Bombs
     for (var b = 0; b < bombs.length; b++) {
       var bm = bombs[b];
       if (bm.defused) continue;
@@ -1294,18 +1864,18 @@
       drawDistortionBomb(bm, isBombAimed);
     }
 
-    // 7. Aim Reticle & Active Silk Web Tether
+    // 9. Aim Reticle & Active Silk Web Tether & Patch Beams
     if (aimed && !swing.active) {
       var aObj = aimed.obj;
       gCtx.strokeStyle = aimed.type === 'bomb' ? '#f43f5e' : '#22d3ee';
       gCtx.lineWidth = 2.4;
       gCtx.beginPath();
-      gCtx.arc(aObj.x, aObj.y, (aObj.r || 24) + 12 + Math.sin(nowSec * 8) * 2.5, 0, Math.PI * 2);
+      gCtx.arc(aObj.x, aObj.y, (aObj.r || 24) + 10 + Math.sin(nowSec * 8) * 2.5, 0, Math.PI * 2);
       gCtx.stroke();
 
       wCtx.save();
       wCtx.setLineDash([5, 6]);
-      wCtx.strokeStyle = 'rgba(103, 232, 249, 0.48)';
+      wCtx.strokeStyle = 'rgba(103, 232, 249, 0.5)';
       wCtx.lineWidth = 1.6;
       wCtx.beginPath();
       wCtx.moveTo(hero.x, hero.y - 6);
@@ -1314,8 +1884,19 @@
       wCtx.restore();
     }
 
+    for (var pbi = 0; pbi < patchBeams.length; pbi++) {
+      var beam = patchBeams[pbi];
+      var bAlpha = Math.max(0, beam.life / beam.maxLife);
+      gCtx.strokeStyle = 'rgba(253, 230, 138, ' + bAlpha + ')';
+      gCtx.lineWidth = 5 * bAlpha;
+      gCtx.beginPath();
+      gCtx.moveTo(beam.x1, beam.y1);
+      gCtx.lineTo(beam.x2, beam.y2);
+      gCtx.stroke();
+    }
+
     if (swing.active && swing.anchor) {
-      gCtx.strokeStyle = 'rgba(103, 232, 249, 0.72)';
+      gCtx.strokeStyle = 'rgba(103, 232, 249, 0.75)';
       gCtx.lineWidth = 4.5;
       gCtx.beginPath();
       gCtx.moveTo(hero.x + hero.facing * 5, hero.y - 6);
@@ -1330,10 +1911,10 @@
       wCtx.stroke();
     }
 
-    // 8. Berean Web-Weaver Hero
+    // 10. Berean Web-Weaver Hero
     drawBereanHero(hero.x, hero.y, hero.facing, swing.active, hero.parachute);
 
-    // 9. FX Particles & Floating Popups
+    // 11. FX Particles & Floating Popups
     for (var p = 0; p < particles.length; p++) {
       var pt = particles[p];
       fCtx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
@@ -1363,6 +1944,321 @@
     fCtx.restore();
   }
 
+  function drawCityStreet(pal, nowSec) {
+    var startX = worldBounds.minX - 280;
+    var spanW = (worldBounds.maxX - worldBounds.minX) + 700;
+
+    // Sidewalk Deck
+    wCtx.fillStyle = pal.isLight ? '#cbd5e1' : '#334155';
+    wCtx.fillRect(startX, STREET_Y, spanW, 20);
+    wCtx.fillStyle = pal.isLight ? '#94a3b8' : '#1e293b';
+    wCtx.fillRect(startX, STREET_Y + 18, spanW, 5);
+
+    // Paved Asphalt Avenue
+    var roadGrad = wCtx.createLinearGradient(0, STREET_Y + 23, 0, STREET_Y + 130);
+    roadGrad.addColorStop(0, pal.isLight ? '#475569' : '#111827');
+    roadGrad.addColorStop(1, pal.isLight ? '#1e293b' : '#030712');
+    wCtx.fillStyle = roadGrad;
+    wCtx.fillRect(startX, STREET_Y + 23, spanW, 260);
+
+    // Dashed Avenue Lane Striping
+    wCtx.fillStyle = 'rgba(253, 224, 71, 0.72)';
+    for (var lx = startX; lx < startX + spanW; lx += 72) {
+      wCtx.fillRect(lx, STREET_Y + 58, 38, 4);
+    }
+
+    // Crosswalk near Clocktower
+    wCtx.fillStyle = 'rgba(248, 250, 252, 0.55)';
+    for (var cw = 0; cw < 4; cw++) {
+      wCtx.fillRect(285, STREET_Y + 28 + cw * 14, 34, 7);
+    }
+
+    // Streetlamps & City Trees in sidewalk gaps
+    for (var d = 0; d < streetDecor.length; d++) {
+      var dec = streetDecor[d];
+      if (dec.kind === 'lamp') {
+        wCtx.fillStyle = '#475569';
+        wCtx.fillRect(dec.x - 2, STREET_Y - 76, 4, 76);
+        wCtx.fillStyle = '#fde68a';
+        wCtx.beginPath();
+        wCtx.arc(dec.x, STREET_Y - 78, 5.5, 0, Math.PI * 2);
+        wCtx.fill();
+
+        gCtx.fillStyle = 'rgba(253, 230, 138, 0.24)';
+        gCtx.beginPath();
+        gCtx.arc(dec.x, STREET_Y - 78, 24 + Math.sin(nowSec * 2 + d) * 2, 0, Math.PI * 2);
+        gCtx.fill();
+      } else {
+        wCtx.fillStyle = '#78350f';
+        wCtx.fillRect(dec.x - 4, STREET_Y - 34, 8, 34);
+        wCtx.fillStyle = pal.isLight ? '#15803d' : '#166534';
+        wCtx.beginPath();
+        wCtx.arc(dec.x, STREET_Y - 48, 22, 0, Math.PI * 2);
+        wCtx.arc(dec.x - 12, STREET_Y - 40, 15, 0, Math.PI * 2);
+        wCtx.arc(dec.x + 12, STREET_Y - 40, 15, 0, Math.PI * 2);
+        wCtx.fill();
+      }
+    }
+  }
+
+  function drawCityProp(sh, isTarget, isAimed, nowSec, pal) {
+    var x = sh.x;
+    var w = sh.w;
+    var h = sh.h;
+    var left = x - w * 0.5;
+    var top = sh.topY;
+    var depth = 14;
+    var k = sh.propKind;
+
+    if (k === 'landmark') {
+      // Grand Clocktower / Stone Library
+      wCtx.fillStyle = sh.connected ? '#b45309' : '#334155';
+      wCtx.fillRect(left + w, top + 40, depth, h - 40);
+      var stoneGrad = wCtx.createLinearGradient(left, top, left + w, top + h);
+      stoneGrad.addColorStop(0, sh.connected ? '#fef3c7' : '#e2e8f0');
+      stoneGrad.addColorStop(1, sh.connected ? '#d97706' : '#64748b');
+      wCtx.fillStyle = stoneGrad;
+      wCtx.fillRect(left, top + 36, w, h - 36);
+
+      // Stepped Base & Arch Door
+      wCtx.fillStyle = '#475569';
+      wCtx.fillRect(left - 8, sh.bottomY - 14, w + 16, 14);
+      wCtx.fillStyle = '#1e293b';
+      wCtx.beginPath();
+      wCtx.roundRect(x - 16, sh.bottomY - 58, 32, 44, [16, 16, 0, 0]);
+      wCtx.fill();
+
+      // Spire & Pediment
+      wCtx.fillStyle = sh.connected ? '#f59e0b' : '#1e3a8a';
+      wCtx.beginPath();
+      wCtx.moveTo(left - 6, top + 36);
+      wCtx.lineTo(x, top - 2);
+      wCtx.lineTo(left + w + 6, top + 36);
+      wCtx.closePath();
+      wCtx.fill();
+
+      // Glowing Clockface
+      wCtx.fillStyle = '#fffbeb';
+      wCtx.beginPath();
+      wCtx.arc(x, top + 84, 24, 0, Math.PI * 2);
+      wCtx.fill();
+      wCtx.strokeStyle = '#92400e';
+      wCtx.lineWidth = 3;
+      wCtx.stroke();
+      wCtx.strokeStyle = '#0f172a';
+      wCtx.lineWidth = 2.2;
+      wCtx.beginPath();
+      wCtx.moveTo(x, top + 84);
+      wCtx.lineTo(x + Math.cos(nowSec * 0.4) * 14, top + 84 + Math.sin(nowSec * 0.4) * 14);
+      wCtx.moveTo(x, top + 84);
+      wCtx.lineTo(x, top + 68);
+      wCtx.stroke();
+    } else if (k === 'skyscraper') {
+      // 2.5D Glass & Steel Tower
+      wCtx.fillStyle = '#0f172a';
+      wCtx.fillRect(left + w, top + 6, depth, h - 6);
+      var skGrad = wCtx.createLinearGradient(left, top, left + w, top + h);
+      skGrad.addColorStop(0, sh.isDecoy ? '#4c1d95' : (sh.connected ? '#1e3a8a' : '#1e293b'));
+      skGrad.addColorStop(1, sh.isDecoy ? '#2e1065' : '#0f172a');
+      wCtx.fillStyle = skGrad;
+      wCtx.fillRect(left, top, w, h);
+
+      // Cornice
+      wCtx.fillStyle = sh.connected ? '#fde68a' : '#64748b';
+      wCtx.fillRect(left - 3, top, w + 6, 8);
+
+      // Lit Window Grid
+      var rows = Math.floor((h - 32) / 26);
+      for (var r = 0; r < rows; r++) {
+        for (var c = 0; c < 3; c++) {
+          var lit = ((r + c + sh.bookIdx) % 3) !== 0;
+          wCtx.fillStyle = lit ? (sh.connected ? '#fde68a' : '#38bdf8') : 'rgba(15, 23, 42, 0.8)';
+          wCtx.fillRect(left + 12 + c * 30, top + 18 + r * 26, 20, 15);
+        }
+      }
+    } else if (k === 'brownstone') {
+      // Brick Apartment with Stoop
+      wCtx.fillStyle = '#451a03';
+      wCtx.fillRect(left + w, top + 6, depth, h - 6);
+      wCtx.fillStyle = sh.isDecoy ? '#581c87' : (sh.connected ? '#b45309' : '#9a3412');
+      wCtx.fillRect(left, top, w, h);
+      wCtx.fillStyle = '#d6d3d1';
+      wCtx.fillRect(left - 4, top, w + 8, 9);
+
+      // Windows
+      var bRows = Math.floor((h - 46) / 34);
+      for (var br = 0; br < bRows; br++) {
+        for (var bc = 0; bc < 3; bc++) {
+          wCtx.fillStyle = (br + bc) % 2 === 0 ? '#fef08a' : '#1e293b';
+          wCtx.fillRect(left + 12 + bc * 31, top + 18 + br * 34, 18, 22);
+        }
+      }
+      // Front Stoop
+      wCtx.fillStyle = '#78716c';
+      wCtx.fillRect(x - 16, sh.bottomY - 22, 32, 22);
+      wCtx.fillStyle = '#292524';
+      wCtx.fillRect(x - 10, sh.bottomY - 40, 20, 20);
+    } else if (k === 'house') {
+      // Pitched-Roof Home with Chimney & Porch
+      var bodyTop = top + 40;
+      var bodyH = h - 40;
+      wCtx.fillStyle = '#475569';
+      wCtx.fillRect(left + w, bodyTop, depth - 2, bodyH);
+      wCtx.fillStyle = sh.isDecoy ? '#6b21a8' : (sh.connected ? '#fef3c7' : '#e2e8f0');
+      wCtx.fillRect(left, bodyTop, w, bodyH);
+
+      // Chimney
+      wCtx.fillStyle = '#991b1b';
+      wCtx.fillRect(left + w - 26, top + 6, 14, 28);
+
+      // Pitched Roof (with flat walkable ridge badge!)
+      wCtx.fillStyle = sh.isDecoy ? '#4c1d95' : (sh.connected ? '#b45309' : '#1e3a8a');
+      wCtx.beginPath();
+      wCtx.moveTo(left - 8, bodyTop);
+      wCtx.lineTo(x - 24, top);
+      wCtx.lineTo(x + 24, top);
+      wCtx.lineTo(left + w + 8, bodyTop);
+      wCtx.closePath();
+      wCtx.fill();
+
+      // Warm Windows & Door
+      wCtx.fillStyle = '#fde047';
+      wCtx.fillRect(left + 14, bodyTop + 20, 22, 22);
+      wCtx.fillRect(left + w - 36, bodyTop + 20, 22, 22);
+      wCtx.fillStyle = '#7c2d12';
+      wCtx.fillRect(x - 11, sh.bottomY - 38, 22, 38);
+    } else if (k === 'shop') {
+      // Corner Bookstore / Bakery with Striped Awning
+      wCtx.fillStyle = '#334155';
+      wCtx.fillRect(left + w, top + 6, depth, h - 6);
+      wCtx.fillStyle = sh.isDecoy ? '#5b21b6' : (sh.connected ? '#fef3c7' : '#cbd5e1');
+      wCtx.fillRect(left, top, w, h);
+
+      // Upper Windows
+      wCtx.fillStyle = '#1e293b';
+      wCtx.fillRect(left + 16, top + 16, 24, 24);
+      wCtx.fillRect(left + w - 40, top + 16, 24, 24);
+
+      // Striped Awning
+      var awnY = top + 54;
+      for (var st = 0; st < 6; st++) {
+        wCtx.fillStyle = st % 2 === 0 ? (sh.isDecoy ? '#9333ea' : '#dc2626') : '#f8fafc';
+        wCtx.fillRect(left - 4 + st * ((w + 8) / 6), awnY, (w + 8) / 6 + 1, 18);
+      }
+
+      // Display Window
+      wCtx.fillStyle = '#fef08a';
+      wCtx.fillRect(left + 12, awnY + 24, w - 24, 34);
+    } else if (k === 'car' || k === 'taxi' || k === 'van') {
+      // Grounded 2.5D Street Vehicles
+      var bodyCol = k === 'taxi' ? '#facc15' : (k === 'van' ? (sh.isDecoy ? '#7e22ce' : '#0284c7') : (sh.isDecoy ? '#9333ea' : '#dc2626'));
+      var wheelR = 11;
+      var bodyBottom = sh.bottomY - 10;
+
+      if (k === 'van') {
+        wCtx.fillStyle = bodyCol;
+        wCtx.beginPath();
+        wCtx.roundRect(left, top + 6, w, bodyBottom - (top + 6), [10, 14, 4, 4]);
+        wCtx.fill();
+        // Windshield
+        wCtx.fillStyle = '#bae6fd';
+        wCtx.fillRect(left + w - 34, top + 14, 24, 20);
+        wCtx.fillRect(left + 12, top + 14, 52, 18);
+      } else {
+        // Car / Taxi Lower Body
+        wCtx.fillStyle = bodyCol;
+        wCtx.beginPath();
+        wCtx.roundRect(left, top + 16, w, bodyBottom - (top + 16), 8);
+        wCtx.fill();
+        // Cabin
+        wCtx.beginPath();
+        wCtx.moveTo(left + 20, top + 16);
+        wCtx.lineTo(left + 32, top);
+        wCtx.lineTo(left + w - 28, top);
+        wCtx.lineTo(left + w - 16, top + 16);
+        wCtx.closePath();
+        wCtx.fill();
+        // Windows
+        wCtx.fillStyle = '#bae6fd';
+        wCtx.beginPath();
+        wCtx.moveTo(left + 26, top + 15);
+        wCtx.lineTo(left + 35, top + 4);
+        wCtx.lineTo(left + w - 31, top + 4);
+        wCtx.lineTo(left + w - 22, top + 15);
+        wCtx.closePath();
+        wCtx.fill();
+
+        if (k === 'taxi') {
+          wCtx.fillStyle = '#111827';
+          for (var tx = 0; tx < 6; tx++) {
+            if (tx % 2 === 0) wCtx.fillRect(left + 12 + tx * 12, top + 24, 10, 5);
+          }
+          wCtx.fillStyle = '#fef9c3';
+          wCtx.fillRect(x - 12, top - 8, 24, 8);
+        }
+      }
+
+      // Headlights & Wheels
+      wCtx.fillStyle = '#fef08a';
+      wCtx.fillRect(left + w - 6, top + 22, 6, 8);
+      wCtx.fillStyle = '#0f172a';
+      wCtx.beginPath();
+      wCtx.arc(left + 24, sh.bottomY - 8, wheelR, 0, Math.PI * 2);
+      wCtx.arc(left + w - 24, sh.bottomY - 8, wheelR, 0, Math.PI * 2);
+      wCtx.fill();
+      wCtx.fillStyle = '#cbd5e1';
+      wCtx.beginPath();
+      wCtx.arc(left + 24, sh.bottomY - 8, 5, 0, Math.PI * 2);
+      wCtx.arc(left + w - 24, sh.bottomY - 8, 5, 0, Math.PI * 2);
+      wCtx.fill();
+    }
+
+    // Glowing Beacon Halo for Unlocked Target or Aimed Prop
+    if (isTarget || isAimed || sh.connected) {
+      var glowColor = isTarget
+        ? 'rgba(34, 211, 238, ' + (senseTimer > 0 ? (0.62 + 0.35 * Math.sin(nowSec * 7)) : (0.35 + 0.2 * Math.sin(nowSec * 4))) + ')'
+        : (isAimed ? 'rgba(103, 232, 249, 0.55)' : 'rgba(250, 204, 21, 0.25)');
+      gCtx.strokeStyle = glowColor;
+      gCtx.lineWidth = isTarget ? 4 : 2.5;
+      gCtx.beginPath();
+      gCtx.arc(x, sh.y - 12, 32, 0, Math.PI * 2);
+      gCtx.stroke();
+    }
+
+    // Crisp Rooftop Reference Sign
+    var signY = sh.y - 26;
+    var lockedNode = !sh.isDecoy && !sh.unlocked;
+    wCtx.strokeStyle = '#64748b';
+    wCtx.lineWidth = 2.5;
+    wCtx.beginPath();
+    wCtx.moveTo(x, sh.topY);
+    wCtx.lineTo(x, signY + 18);
+    wCtx.stroke();
+
+    wCtx.save();
+    wCtx.globalAlpha = lockedNode ? 0.58 : 1;
+    wCtx.fillStyle = pal.isLight ? 'rgba(15, 23, 42, 0.92)' : 'rgba(7, 11, 24, 0.9)';
+    wCtx.beginPath();
+    wCtx.roundRect(x - 48, signY - 6, 96, 26, 8);
+    wCtx.fill();
+    wCtx.strokeStyle = sh.connected ? '#fde68a' : (sh.isDecoy ? '#a78bfa' : (sh.unlocked ? '#22d3ee' : '#64748b'));
+    wCtx.lineWidth = sh.unlocked && !sh.connected ? 2 : 1.4;
+    wCtx.stroke();
+
+    var labelTxt = sh.ref;
+    if (lockedNode && sh.tier > 1) {
+      labelTxt = '\uD83D\uDD12 ' + sh.ref;
+    } else if (sh.connected && sh.tier > 1) {
+      labelTxt = '\u2713 ' + sh.ref;
+    }
+    wCtx.fillStyle = sh.connected ? '#fde68a' : '#f8fafc';
+    wCtx.font = '800 11px Inter, sans-serif';
+    wCtx.textAlign = 'center';
+    wCtx.textBaseline = 'middle';
+    wCtx.fillText(labelTxt, x, signY + 7);
+    wCtx.restore();
+  }
+
   function easeInOutCubic(x) {
     return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   }
@@ -1374,13 +2270,11 @@
     var baseLineW = Math.min(viewW * 0.82, 760);
     var baseY = viewH * 0.62;
 
-    // Morph parameter: 0 = straight horizontal baseline (Act I), 1 = 360° circle (Act II)
     var morph = 0;
     if (introTime >= 2.2) {
       morph = easeInOutCubic(Math.min(1, (introTime - 2.2) / 1.9));
     }
 
-    // Shatter parameter in Act III (4.5s - 6.7s)
     var shatter = 0;
     if (introTime >= 4.7) {
       shatter = easeInOutCubic(Math.min(1, (introTime - 4.7) / 1.4));
@@ -1404,7 +2298,6 @@
       return { x: px, y: py, ang: ang };
     }
 
-    // Draw 66-book baseline / circle ticks
     wCtx.save();
     wCtx.globalAlpha = Math.max(0.25, 1 - shatter * 0.75);
     for (var b = 0; b < 66; b++) {
@@ -1413,7 +2306,6 @@
       wCtx.fillRect(pt.x - 1.5, pt.y - 3, 3, 6);
     }
 
-    // Key canonical markers
     var markers = [0, 18, 22, 39, 44, 65];
     wCtx.font = '700 11px Inter, sans-serif';
     wCtx.textAlign = 'center';
@@ -1424,7 +2316,6 @@
     }
     wCtx.restore();
 
-    // Draw Cross-Reference Arches / Circular Chords
     var revealProgress = Math.min(1, introTime / 1.85);
     var totalArches = Math.ceil(introArches.length * revealProgress);
     for (var a = 0; a < totalArches; a++) {
@@ -1433,7 +2324,6 @@
       var p2 = bookPos(arc.bBook, shatter);
       var span = Math.abs(arc.bBook - arc.aBook) / 65;
 
-      // In Act I (morph=0), curve arches smoothly upward above baseline; in Act II (morph=1), pull inward into center chords!
       var flatCtrlX = (p1.x + p2.x) * 0.5;
       var flatCtrlY = baseY - (40 + span * radius * 1.45);
       var circCtrlX = cx * 0.68 + ((p1.x + p2.x) * 0.5) * 0.32;
@@ -1452,7 +2342,6 @@
       gCtx.stroke();
     }
 
-    // Act III: Incoming Distortion Bombs & Radial Shatter Shockwave
     if (introTime >= 4.35 && introTime < 6.7) {
       if (introTime < 4.85) {
         var fly = (introTime - 4.35) / 0.5;
@@ -1483,98 +2372,31 @@
       }
     }
 
-    // Act IV: Berean Web-Weaver Hero leaps in with twin silk webs onto starting shard!
     if (introTime >= 6.45) {
       var act4 = easeInOutCubic(Math.min(1, (introTime - 6.45) / 1.25));
       var hx = viewW * 0.12 + (cx - viewW * 0.12) * act4;
-      var hy = viewH * 0.18 + (cy + 30 - viewH * 0.18) * act4 - Math.sin(act4 * Math.PI) * 90;
+      var hy = viewH * 0.18 + (cy + 20 - viewH * 0.18) * act4 - Math.sin(act4 * Math.PI) * 90;
 
-      // Starting Shard landing spot
-      drawShardTower({
-        ref: currentChain.nodes[0].ref,
-        x: cx,
-        y: cy + 70,
-        r: 34,
-        w: 84,
-        h: 110,
-        patched: true,
-        isDecoy: false
-      }, false, false, nowSec);
+      // Root Clocktower Top Perch
+      wCtx.fillStyle = '#fef3c7';
+      wCtx.beginPath();
+      wCtx.roundRect(cx - 48, cy + 44, 96, 26, 8);
+      wCtx.fill();
+      wCtx.fillStyle = '#0f172a';
+      wCtx.font = '800 12px Inter, sans-serif';
+      wCtx.textAlign = 'center';
+      wCtx.textBaseline = 'middle';
+      wCtx.fillText(currentStage.rootRef || 'Isa 7:14', cx, cy + 57);
 
-      // Twin silk web trails
       wCtx.strokeStyle = '#e0f2fe';
       wCtx.lineWidth = 2.4;
       wCtx.beginPath();
       wCtx.moveTo(hx, hy - 8);
-      wCtx.lineTo(cx, cy + 38);
+      wCtx.lineTo(cx, cy + 44);
       wCtx.stroke();
 
       drawBereanHero(hx, hy, 1, act4 < 0.85, false);
     }
-  }
-
-  function drawShardTower(sh, isTarget, isAimed, nowSec) {
-    var x = sh.x;
-    var y = sh.y;
-    var w = sh.w || 78;
-    var h = sh.h || 100;
-
-    // 2.5D Citadel Tower Column
-    var colGrad = wCtx.createLinearGradient(x - w * 0.5, y, x + w * 0.5, y);
-    if (sh.isDecoy) {
-      colGrad.addColorStop(0, sh.inspected ? '#334155' : '#4c1d95');
-      colGrad.addColorStop(0.5, sh.inspected ? '#475569' : '#6d28d9');
-      colGrad.addColorStop(1, '#1e1b4b');
-    } else if (sh.patched) {
-      colGrad.addColorStop(0, '#92400e');
-      colGrad.addColorStop(0.5, '#d97706');
-      colGrad.addColorStop(1, '#78350f');
-    } else {
-      colGrad.addColorStop(0, '#0f172a');
-      colGrad.addColorStop(0.5, '#1e3a8a');
-      colGrad.addColorStop(1, '#091124');
-    }
-
-    wCtx.fillStyle = colGrad;
-    wCtx.beginPath();
-    wCtx.roundRect(x - w * 0.42, y - 16, w * 0.84, h, 10);
-    wCtx.fill();
-
-    // 2.5D Top Platform / Isometric Crystal Cap
-    wCtx.fillStyle = sh.patched ? '#fde68a' : (sh.isDecoy ? '#c4b5fd' : '#38bdf8');
-    wCtx.beginPath();
-    wCtx.ellipse(x, y - 16, w * 0.48, 13, 0, 0, Math.PI * 2);
-    wCtx.fill();
-    wCtx.strokeStyle = '#0f172a';
-    wCtx.lineWidth = 2;
-    wCtx.stroke();
-
-    // Glowing Beacon Halo for True Next Target or Aimed Target
-    if (isTarget || isAimed || sh.patched) {
-      var glowColor = isTarget
-        ? 'rgba(253, 230, 138, ' + (senseTimer > 0 ? (0.55 + 0.35 * Math.sin(nowSec * 7)) : 0.35) + ')'
-        : (isAimed ? 'rgba(34, 211, 238, 0.5)' : 'rgba(245, 158, 11, 0.25)');
-      gCtx.strokeStyle = glowColor;
-      gCtx.lineWidth = isTarget && senseTimer > 0 ? 5 : 3;
-      gCtx.beginPath();
-      gCtx.arc(x, y - 10, sh.r + 10, 0, Math.PI * 2);
-      gCtx.stroke();
-    }
-
-    // Crisp Verse Reference Plaque
-    wCtx.fillStyle = 'rgba(7, 11, 24, 0.88)';
-    wCtx.beginPath();
-    wCtx.roundRect(x - 42, y + 6, 84, 24, 7);
-    wCtx.fill();
-    wCtx.strokeStyle = sh.patched ? '#fde68a' : (sh.isDecoy ? '#a78bfa' : '#22d3ee');
-    wCtx.lineWidth = 1.4;
-    wCtx.stroke();
-
-    wCtx.fillStyle = sh.patched ? '#fde68a' : '#f8fafc';
-    wCtx.font = '800 11.5px Inter, sans-serif';
-    wCtx.textAlign = 'center';
-    wCtx.textBaseline = 'middle';
-    wCtx.fillText(sh.ref, x, y + 18);
   }
 
   function drawDistortionBomb(bm, isAimed) {
@@ -1582,7 +2404,6 @@
     wCtx.translate(bm.x, bm.y);
     wCtx.rotate(bm.spin);
 
-    // Crimson-Violet Spikes
     wCtx.fillStyle = '#be123c';
     for (var sp = 0; sp < 8; sp++) {
       var a = (sp / 8) * Math.PI * 2;
@@ -1614,7 +2435,6 @@
   }
 
   function drawBereanHero(x, y, facing, swinging, parachute) {
-    // Silk Parachute Canopy when rescuing
     if (parachute) {
       wCtx.strokeStyle = '#e0f2fe';
       wCtx.lineWidth = 1.6;
@@ -1634,7 +2454,6 @@
       wCtx.stroke();
     }
 
-    // Dynamic Flowing Scarf
     if (hero.scarf.length > 1 && !introActive) {
       wCtx.strokeStyle = '#fde68a';
       wCtx.lineWidth = 4.5;
@@ -1650,32 +2469,36 @@
 
     wCtx.save();
     wCtx.translate(x, y);
-    var tilt = swinging ? Math.max(-0.55, Math.min(0.55, swing.omega * 0.28)) : (hero.vx * 0.0007);
+    var tilt = swinging
+      ? Math.max(-0.55, Math.min(0.55, swing.omega * 0.28))
+      : (hero.wallClimb ? -0.18 * hero.facing : hero.vx * 0.0007);
     wCtx.rotate(tilt);
     wCtx.scale(facing, 1);
 
-    // Legs (Crimson & Royal Blue)
+    var stride = (hero.groundedProp || hero.onStreet || hero.wallClimb) ? Math.sin(hero.walkPhase) * 6 : 0;
+
+    // Legs
     wCtx.strokeStyle = '#1d4ed8';
     wCtx.lineWidth = 6.5;
     wCtx.lineCap = 'round';
     wCtx.beginPath();
     wCtx.moveTo(-4, 6);
-    wCtx.lineTo(swinging ? -12 : -7, swinging ? 18 : 20);
+    wCtx.lineTo(swinging ? -12 : (-7 + stride), swinging ? 18 : 20);
     wCtx.moveTo(4, 6);
-    wCtx.lineTo(swinging ? 12 : 7, swinging ? 14 : 20);
+    wCtx.lineTo(swinging ? 12 : (7 - stride), swinging ? 14 : 20);
     wCtx.stroke();
 
     // Crimson Boots
     wCtx.strokeStyle = '#dc2626';
     wCtx.lineWidth = 7;
     wCtx.beginPath();
-    wCtx.moveTo(swinging ? -12 : -7, swinging ? 18 : 20);
-    wCtx.lineTo(swinging ? -15 : -8, 24);
-    wCtx.moveTo(swinging ? 12 : 7, swinging ? 14 : 20);
-    wCtx.lineTo(swinging ? 16 : 9, 24);
+    wCtx.moveTo(swinging ? -12 : (-7 + stride), swinging ? 18 : 20);
+    wCtx.lineTo(swinging ? -15 : (-8 + stride), 24);
+    wCtx.moveTo(swinging ? 12 : (7 - stride), swinging ? 14 : 20);
+    wCtx.lineTo(swinging ? 16 : (9 - stride), 24);
     wCtx.stroke();
 
-    // Royal-Blue & Crimson Suit Torso
+    // Torso
     wCtx.fillStyle = '#1d4ed8';
     wCtx.beginPath();
     wCtx.roundRect(-9, -9, 18, 18, 6);
@@ -1690,17 +2513,17 @@
     wCtx.closePath();
     wCtx.fill();
 
-    // Articulated Web-Shooting Arm
+    // Arms
     wCtx.strokeStyle = '#dc2626';
     wCtx.lineWidth = 5.5;
     wCtx.beginPath();
     wCtx.moveTo(4, -5);
-    wCtx.lineTo(swinging ? 15 : 13, swinging ? -16 : -2);
+    wCtx.lineTo(swinging || hero.wallClimb ? 15 : 13, swinging || hero.wallClimb ? -16 : -2);
     wCtx.moveTo(-5, -5);
     wCtx.lineTo(-13, 3);
     wCtx.stroke();
 
-    // Crimson Mask Head with Web Pattern
+    // Mask Head
     wCtx.fillStyle = '#dc2626';
     wCtx.beginPath();
     wCtx.arc(0, -17, 11.5, 0, Math.PI * 2);
@@ -1709,7 +2532,7 @@
     wCtx.lineWidth = 1.8;
     wCtx.stroke();
 
-    // Expressive White Eye Lenses
+    // White Eye Lenses
     wCtx.fillStyle = '#ffffff';
     wCtx.beginPath();
     wCtx.moveTo(-4, -18);
@@ -1726,7 +2549,7 @@
     wCtx.restore();
   }
 
-  // Circular 66-Book Diagram Renderer (used in Web Map Modal & Level Complete Modal)
+  // Circular 66-Book Tree Diagram Renderer
   function renderCircleDiagram(canvas, size, nodes, showAll) {
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
@@ -1735,7 +2558,6 @@
     var cy = size * 0.5;
     var r = size * 0.39;
 
-    // Outer 66-book ring
     ctx.strokeStyle = 'rgba(253, 230, 138, 0.35)';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -1756,10 +2578,10 @@
       ctx.stroke();
     }
 
-    // Chords between consecutive chain nodes
-    for (var i = 0; i < nodes.length - 1; i++) {
-      var n1 = nodes[i];
-      var n2 = nodes[i + 1];
+    for (var i = 0; i < nodes.length; i++) {
+      var n2 = nodes[i];
+      var n1 = n2.parentNode;
+      if (!n1) continue;
       var a1 = -Math.PI * 0.5 + (n1.bookIdx / 65) * Math.PI * 2;
       var a2 = -Math.PI * 0.5 + (n2.bookIdx / 65) * Math.PI * 2;
       var p1x = cx + Math.cos(a1) * r;
@@ -1767,11 +2589,11 @@
       var p2x = cx + Math.cos(a2) * r;
       var p2y = cy + Math.sin(a2) * r;
 
-      var active = showAll || (n1.patched && n2.patched);
+      var active = showAll || (n1.connected && n2.connected);
       ctx.save();
       if (!active) ctx.setLineDash([4, 5]);
       ctx.strokeStyle = active ? 'hsl(' + ((i * 44 + 28) % 360) + ', 92%, 62%)' : 'rgba(148, 163, 184, 0.35)';
-      ctx.lineWidth = active ? 3 : 1.4;
+      ctx.lineWidth = active ? 2.8 : 1.3;
       ctx.beginPath();
       ctx.moveTo(p1x, p1y);
       ctx.quadraticCurveTo(cx, cy, p2x, p2y);
@@ -1779,8 +2601,7 @@
       ctx.restore();
     }
 
-    // Verse Node Dots & Labels
-    ctx.font = '700 9.5px Inter, sans-serif';
+    ctx.font = '700 9px Inter, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     for (var j = 0; j < nodes.length; j++) {
@@ -1788,17 +2609,19 @@
       var angN = -Math.PI * 0.5 + (nd.bookIdx / 65) * Math.PI * 2;
       var nx = cx + Math.cos(angN) * r;
       var ny = cy + Math.sin(angN) * r;
-      var lit = showAll || nd.patched;
+      var lit = showAll || nd.connected;
 
       ctx.fillStyle = lit ? '#fde68a' : '#475569';
       ctx.beginPath();
-      ctx.arc(nx, ny, lit ? 5 : 3.5, 0, Math.PI * 2);
+      ctx.arc(nx, ny, lit ? 4.5 : 3, 0, Math.PI * 2);
       ctx.fill();
 
-      var lx = cx + Math.cos(angN) * (r + 19);
-      var ly = cy + Math.sin(angN) * (r + 19);
-      ctx.fillStyle = lit ? '#f8fafc' : 'rgba(203, 213, 225, 0.5)';
-      ctx.fillText(nd.ref, lx, ly);
+      if (nodes.length <= 12 || lit) {
+        var lx = cx + Math.cos(angN) * (r + 18);
+        var ly = cy + Math.sin(angN) * (r + 18);
+        ctx.fillStyle = lit ? '#f8fafc' : 'rgba(203, 213, 225, 0.5)';
+        ctx.fillText(nd.ref, lx, ly);
+      }
     }
   }
 
@@ -1835,6 +2658,7 @@
   // Modals & Selectors
   function openPauseModal() {
     paused = true;
+    syncDepthPills();
     renderPatchedLog();
     els.pauseBackdrop.hidden = false;
     els.pauseClose.focus();
@@ -1843,16 +2667,17 @@
   function closePauseModal() {
     els.pauseBackdrop.hidden = true;
     paused = false;
+    lastFrameMs = performance.now();
   }
 
   function renderPatchedLog() {
     var html = [];
     for (var i = 0; i < chainShards.length; i++) {
       var sh = chainShards[i];
-      if (!sh.patched) continue;
+      if (!sh.connected) continue;
       html.push(
         '<div class="sws-log-item">' +
-          '<strong>' + escapeHtml(sh.ref) + '</strong> — ' + escapeHtml(sh.text) +
+          '<strong>T' + sh.tier + ' \u00B7 ' + escapeHtml(sh.parentRef ? (sh.parentRef + ' \u21C4 ' + sh.ref) : sh.ref) + '</strong> — ' + escapeHtml(sh.text) +
           '<div style="opacity:0.8;margin-top:3px;font-size:11.5px;">' + escapeHtml(sh.linkInsight) + '</div>' +
         '</div>'
       );
@@ -1867,11 +2692,11 @@
     for (var i = 0; i < chainShards.length; i++) {
       var sh = chainShards[i];
       listHtml.push(
-        '<div class="sws-webmap-card' + (sh.patched ? '' : ' locked') + '">' +
-          '<strong>' + (i + 1) + '. ' + escapeHtml(sh.ref) + '</strong>' +
-          (sh.patched
+        '<div class="sws-webmap-card' + (sh.connected ? '' : ' locked') + '">' +
+          '<strong>T' + sh.tier + ' \u00B7 ' + escapeHtml(sh.parentRef ? (sh.parentRef + ' \u21C4 ' + sh.ref) : sh.ref) + '</strong>' +
+          (sh.connected
             ? '<div>' + escapeHtml(sh.text) + '</div><div style="opacity:0.8;margin-top:3px;font-size:11.5px;">' + escapeHtml(sh.linkInsight) + '</div>'
-            : '<div>Patch this Cross-Reference Shard in the sky to unlock its BSB link!</div>') +
+            : '<div>' + (sh.unlocked ? 'Unlocked on the street — swing, climb, or shoot a web to connect!' : escapeHtml(t('lockedTierMsg', { parentRef: sh.parentRef || currentStage.rootRef }))) + '</div>') +
         '</div>'
       );
     }
@@ -1883,6 +2708,7 @@
   function closeWebMapModal() {
     els.webmapBackdrop.hidden = true;
     paused = false;
+    lastFrameMs = performance.now();
   }
 
   function escapeHtml(s) {
@@ -1895,19 +2721,19 @@
     var opts = [];
     var pack = state.pack;
     if (pack === 'christmas') {
-      opts.push({ lvl: 1, label: 'Lv 1: Christmas & Incarnation Web' });
-      opts.push({ lvl: 8, label: 'Lv 8: Good Shepherd & Refuge Web' });
+      opts.push({ lvl: 1, label: 'Lv 1: ' + resolveStageGraph(1, state.modeDepth).title });
+      opts.push({ lvl: 5, label: 'Lv 5: ' + resolveStageGraph(5, state.modeDepth).title });
     } else if (pack === 'endless') {
       var start = Math.max(9, state.level >= 9 ? state.level - 2 : 9);
       for (var lv = start; lv <= start + 14; lv++) {
-        opts.push({ lvl: lv, label: 'Lv ' + lv + ': ' + DATA.getChainForLevel(lv).title });
+        opts.push({ lvl: lv, label: 'Lv ' + lv + ': ' + resolveStageGraph(lv, state.modeDepth).title });
       }
       if (state.level > start + 14) {
-        opts.push({ lvl: state.level, label: 'Lv ' + state.level + ': ' + currentChain.title });
+        opts.push({ lvl: state.level, label: 'Lv ' + state.level + ': ' + currentStage.title });
       }
     } else {
       for (var c = 1; c <= 8; c++) {
-        opts.push({ lvl: c, label: 'Lv ' + c + ': ' + DATA.getChainForLevel(c).title });
+        opts.push({ lvl: c, label: 'Lv ' + c + ': ' + resolveStageGraph(c, state.modeDepth).title });
       }
     }
     els.levelSelect.innerHTML = opts.map(function (o) {
@@ -1928,6 +2754,19 @@
     els.seasonSelect.innerHTML = html;
   }
 
+  function applyDepthLabels() {
+    var d1 = t('mode1x');
+    var d3 = t('mode3x');
+    var d4 = t('mode4x');
+    var map = { 1: d1, 3: d3, 4: d4 };
+    var allPills = document.querySelectorAll('.sws-depth-pill');
+    for (var i = 0; i < allPills.length; i++) {
+      var d = Number(allPills[i].getAttribute('data-depth'));
+      if (map[d]) allPills[i].textContent = map[d];
+    }
+    if (els.lblDepthMode) els.lblDepthMode.textContent = t('depthLabel');
+  }
+
   function applyLanguage(lang) {
     state.lang = I18N[lang] ? lang : 'en';
     document.documentElement.lang = state.lang;
@@ -1946,7 +2785,7 @@
     els.lblPack.textContent = t('packLabel');
     els.lblSeason.textContent = t('seasonLabel');
     els.lblLang.textContent = t('langLabel');
-    els.lblControlsHint.textContent = t('controlsHint');
+    els.lblControlsHint.textContent = t('controlsHint') + ' \u2022 ' + t('crawlHint');
     els.lblLog.textContent = t('logLabel');
     els.webmapTitle.textContent = t('webMapTitle');
     els.webmapSub.textContent = t('webMapSub');
@@ -1954,6 +2793,10 @@
     els.completeDesc.textContent = t('chainCompleteDesc');
     els.lblNextLevel.textContent = t('nextLevel');
     els.lblReplayChain.textContent = t('replayChain');
+    if (els.lblAutoclose) {
+      els.lblAutoclose.textContent = state.autoClosePopup ? t('autoCloseOn') : t('autoCloseOff');
+    }
+    applyDepthLabels();
     syncHud();
   }
 
@@ -1967,7 +2810,6 @@
     els.lblTheme.textContent = t('themeLabel') + ': ' + (state.theme === 'light' ? 'Light' : 'Dark');
   }
 
-  // Fullscreen Support
   function isNativeFs() {
     return Boolean(document.fullscreenElement || document.webkitFullscreenElement);
   }
@@ -2035,6 +2877,29 @@
       els.insightPill.setAttribute('aria-expanded', expanded ? 'false' : 'true');
     });
 
+    // Depth Mode Selector Pills (HUD + Pause Menu)
+    var bindDepthContainer = function (container) {
+      if (!container) return;
+      container.addEventListener('click', function (e) {
+        var btn = e.target.closest ? e.target.closest('.sws-depth-pill') : null;
+        if (!btn) return;
+        var depth = Number(btn.getAttribute('data-depth'));
+        setDepthMode(depth);
+      });
+    };
+    bindDepthContainer(els.hudDepthPills);
+    bindDepthContainer(els.pauseDepthPills);
+
+    // Verse Connection Pop-Up Modal
+    if (els.vpContinue) {
+      els.vpContinue.addEventListener('click', closeVersePopup);
+    }
+    if (els.versePopup) {
+      els.versePopup.addEventListener('click', function (e) {
+        if (e.target === els.versePopup) closeVersePopup();
+      });
+    }
+
     // Twin Left Joystick
     els.joyRing.addEventListener('pointerdown', function (e) {
       e.preventDefault();
@@ -2056,7 +2921,24 @@
     els.joyRing.addEventListener('pointerup', endJoy);
     els.joyRing.addEventListener('pointercancel', endJoy);
 
-    // Twin Right Web Button (Press & Hold to Swing, Release to Launch)
+    // Jump Button (Jump, Mid-Air Web-Boost, Wall-Jump, Swing Reel/Vault)
+    if (els.jumpBtn) {
+      els.jumpBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        input.jumpPointerId = e.pointerId;
+        try { els.jumpBtn.setPointerCapture(e.pointerId); } catch (err) {}
+        beginJumpAction();
+      });
+      var endJump = function (e) {
+        if (input.jumpPointerId !== null && e.pointerId !== input.jumpPointerId) return;
+        input.jumpPointerId = null;
+        releaseJumpAction();
+      };
+      els.jumpBtn.addEventListener('pointerup', endJump);
+      els.jumpBtn.addEventListener('pointercancel', endJump);
+    }
+
+    // Twin Right Web Button
     els.webBtn.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       input.webPointerId = e.pointerId;
@@ -2092,13 +2974,13 @@
       loadLevel(state.level, false);
     });
 
-    // Pause Modal Selectors
+    // Pause Modal Selectors & Toggles
     els.packSelect.value = state.pack;
     els.packSelect.addEventListener('change', function () {
       state.pack = els.packSelect.value;
       if (state.pack === 'endless' && state.level < 9) {
         loadLevel(9, false);
-      } else if (state.pack === 'christmas' && state.level !== 1 && state.level !== 8) {
+      } else if (state.pack === 'christmas' && state.level !== 1 && state.level !== 5) {
         loadLevel(1, false);
       } else if (state.pack === 'core' && state.level > 8) {
         loadLevel(1, false);
@@ -2134,10 +3016,28 @@
       saveState();
     });
 
+    if (els.autocloseBtn) {
+      els.autocloseBtn.setAttribute('aria-pressed', state.autoClosePopup ? 'true' : 'false');
+      els.autocloseBtn.addEventListener('click', function () {
+        state.autoClosePopup = !state.autoClosePopup;
+        els.autocloseBtn.setAttribute('aria-pressed', state.autoClosePopup ? 'true' : 'false');
+        els.lblAutoclose.textContent = state.autoClosePopup ? t('autoCloseOn') : t('autoCloseOff');
+        saveState();
+      });
+    }
+
     // Keyboard Support
     global.addEventListener('keydown', function (e) {
-      if (e.repeat && (e.code === 'Space' || e.code === 'Enter')) return;
+      if (e.repeat && (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyW' || e.code === 'ArrowUp')) return;
       input.keys[e.code] = true;
+
+      if (versePopupOpen) {
+        if (e.code === 'Space' || e.code === 'Enter' || e.code === 'Escape') {
+          e.preventDefault();
+          closeVersePopup();
+        }
+        return;
+      }
 
       if (e.code === 'Escape') {
         if (!els.webmapBackdrop.hidden) closeWebMapModal();
@@ -2163,6 +3063,10 @@
         if (e.code === 'Space' || e.code === 'Enter') {
           e.preventDefault();
           beginWebAction();
+        } else if (e.code === 'KeyW' || e.code === 'ArrowUp') {
+          if (!hero.wallClimb || Math.abs(input.joyX) > 0.2) {
+            beginJumpAction();
+          }
         } else if (e.code === 'KeyQ' || e.code === 'Digit1') {
           triggerSense();
         } else if (e.code === 'KeyE' || e.code === 'Digit2') {
@@ -2177,6 +3081,8 @@
       input.keys[e.code] = false;
       if (e.code === 'Space' || e.code === 'Enter') {
         releaseWebAction();
+      } else if (e.code === 'KeyW' || e.code === 'ArrowUp') {
+        releaseJumpAction();
       }
     });
   }
@@ -2200,6 +3106,10 @@
     applyLanguage(state.lang);
     els.soundBtn.setAttribute('aria-pressed', state.soundOn ? 'true' : 'false');
     els.lblSound.textContent = t('soundLabel') + ': ' + (state.soundOn ? 'On' : 'Off');
+    if (els.autocloseBtn) {
+      els.autocloseBtn.setAttribute('aria-pressed', state.autoClosePopup ? 'true' : 'false');
+      els.lblAutoclose.textContent = state.autoClosePopup ? t('autoCloseOn') : t('autoCloseOff');
+    }
     updateJoystickVisual(0.85, -0.4);
     bindEvents();
     loadLevel(state.level, true);

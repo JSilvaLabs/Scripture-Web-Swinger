@@ -1,603 +1,72 @@
 /* global window */
 /**
- * Scripture Web: Cross-Reference Swinger — BSB Cross-Reference Webs, Decoys, Endless Generator & 9-Language i18n
+ * Scripture Web: Cross-Reference Swinger — 4-Tier BSB Stage Trees, Normalized BSB Dictionary, Endless Builder & 9-Language i18n
  * Translation: Berean Standard Bible (BSB)
  * Release: 2026.12.05
  */
 (function (global) {
   'use strict';
 
-  var BOOKS_66 = [
-    'Gen', 'Exod', 'Lev', 'Num', 'Deut', 'Josh', 'Judg', 'Ruth', '1 Sam', '2 Sam',
-    '1 Kgs', '2 Kgs', '1 Chr', '2 Chr', 'Ezra', 'Neh', 'Esth', 'Job', 'Ps', 'Prov',
-    'Eccl', 'Song', 'Isa', 'Jer', 'Lam', 'Ezek', 'Dan', 'Hos', 'Joel', 'Amos',
-    'Obad', 'Jonah', 'Mic', 'Nah', 'Hab', 'Zeph', 'Hag', 'Zech', 'Mal',
-    'Matt', 'Mark', 'Luke', 'John', 'Acts', 'Rom', '1 Cor', '2 Cor', 'Gal', 'Eph',
-    'Phil', 'Col', '1 Thess', '2 Thess', '1 Tim', '2 Tim', 'Titus', 'Phlm', 'Heb',
-    'Jas', '1 Pet', '2 Pet', '1 John', '2 John', '3 John', 'Jude', 'Rev'
-  ];
+  var BOOKS_66 = ["Gen","Exod","Lev","Num","Deut","Josh","Judg","Ruth","1 Sam","2 Sam","1 Kgs","2 Kgs","1 Chr","2 Chr","Ezra","Neh","Esth","Job","Ps","Prov","Eccl","Song","Isa","Jer","Lam","Ezek","Dan","Hos","Joel","Amos","Obad","Jonah","Mic","Nah","Hab","Zeph","Hag","Zech","Mal","Matt","Mark","Luke","John","Acts","Rom","1 Cor","2 Cor","Gal","Eph","Phil","Col","1 Thess","2 Thess","1 Tim","2 Tim","Titus","Phlm","Heb","Jas","1 Pet","2 Pet","1 John","2 John","3 John","Jude","Rev"];
+  var BOOK_IDX_MAP = {};
+  for (var bi = 0; bi < BOOKS_66.length; bi++) {
+    BOOK_IDX_MAP[BOOKS_66[bi]] = bi;
+  }
 
-  var CORE_CHAINS = [
-    {
-      id: 'christmas-incarnation',
-      level: 1,
-      pack: 'christmas',
-      title: 'Christmas & Incarnation Web',
-      themeColor: '#F59E0B',
-      summary: 'From the Protoevangelium in Eden to Bethlehem and the Word made flesh—every promise converges in Christ.',
-      nodes: [
-        {
-          ref: 'Gen 3:15',
-          bookIdx: 0,
-          text: 'And I will put enmity between you and the woman, and between your seed and her seed. He will crush your head, and you will strike his heel.',
-          linkInsight: 'Anchor Promise (Protoevangelium): God pledges a virgin-born "seed of the woman" who will crush the serpent.'
-        },
-        {
-          ref: 'Isa 7:14',
-          bookIdx: 22,
-          text: 'Therefore the Lord Himself will give you a sign: Behold, the virgin will conceive and give birth to a son, and will call Him Immanuel.',
-          linkInsight: 'Gen 3:15 -> Isa 7:14: The promised "seed of the woman" is revealed as Immanuel—"God with us"—born of a virgin.'
-        },
-        {
-          ref: 'Matt 1:23',
-          bookIdx: 39,
-          text: '“Behold, the virgin will be with child and will give birth to a son, and they will call Him Immanuel” (which means, “God with us”).',
-          linkInsight: 'Isa 7:14 -> Matt 1:23: Matthew quotes Isaiah directly, declaring Jesus’ conception by the Holy Spirit as its fulfillment.'
-        },
-        {
-          ref: 'Mic 5:2',
-          bookIdx: 32,
-          text: 'But you, Bethlehem Ephrathah, who are small among the clans of Judah, out of you will come forth for Me One to be ruler over Israel, whose origins are of old, from the days of eternity.',
-          linkInsight: 'Matt 1:23 -> Mic 5:2: Immanuel’s exact birthplace is foretold—tiny Bethlehem—for an eternal Ruler.'
-        },
-        {
-          ref: 'Luke 2:11',
-          bookIdx: 41,
-          text: 'Today in the city of David a Savior has been born to you. He is Christ the Lord!',
-          linkInsight: 'Mic 5:2 -> Luke 2:11: Angels announce that the eternal Ruler foretold for Bethlehem has arrived as Savior and Lord.'
-        },
-        {
-          ref: 'John 1:14',
-          bookIdx: 42,
-          text: 'The Word became flesh and made His dwelling among us. We have seen His glory, the glory of the one and only Son from the Father, full of grace and truth.',
-          linkInsight: 'Luke 2:11 -> John 1:14: John unfolds the cosmic meaning of Bethlehem—the eternal Word tabernacling in human flesh.'
-        },
-        {
-          ref: 'Gal 4:4',
-          bookIdx: 47,
-          text: 'But when the time had fully come, God sent His Son, born of a woman, born under the law,',
-          linkInsight: 'John 1:14 -> Gal 4:4: Paul weaves the full circle—sent in the fullness of time, born of a woman to redeem us.'
-        }
-      ]
-    },
-    {
-      id: 'suffering-servant-cross',
-      level: 2,
-      pack: 'redemption',
-      title: 'Suffering Servant & Cross Web',
-      themeColor: '#EF4444',
-      summary: 'Moriah’s ram, Passover’s blood, Psalm 22, and Isaiah 53 interlock into Calvary’s atoning sacrifice.',
-      nodes: [
-        {
-          ref: 'Gen 22:8',
-          bookIdx: 0,
-          text: 'Abraham answered, “God Himself will provide the lamb for the burnt offering, my son.” And the two walked on together.',
-          linkInsight: 'Anchor Sacrifice: On Mount Moriah, Abraham’s faith points forward—God Himself will supply the substitute Lamb.'
-        },
-        {
-          ref: 'Exod 12:13',
-          bookIdx: 1,
-          text: 'The blood on the houses where you are staying will be a sign; when I see the blood, I will pass over you. No plague of destruction will touch you when I strike the land of Egypt.',
-          linkInsight: 'Gen 22:8 -> Exod 12:13: The provided lamb’s blood shields covenant households from judgment at Passover.'
-        },
-        {
-          ref: 'Ps 22:16',
-          bookIdx: 18,
-          text: 'For dogs surround me; a band of evil men encircles me; they have pierced my hands and feet.',
-          linkInsight: 'Exod 12:13 -> Ps 22:16: Centuries before Roman crucifixion, David sees the Sufferer’s hands and feet pierced.'
-        },
-        {
-          ref: 'Ps 22:18',
-          bookIdx: 18,
-          text: 'They divide my garments among them and cast lots for my clothing.',
-          linkInsight: 'Ps 22:16 -> Ps 22:18: Even the soldiers gambling over the Sufferer’s tunic is pictured inside the same psalm.'
-        },
-        {
-          ref: 'Isa 53:5',
-          bookIdx: 22,
-          text: 'But He was pierced for our transgressions, He was crushed for our iniquities; the punishment that brought us peace was upon Him, and by His stripes we are healed.',
-          linkInsight: 'Ps 22:18 -> Isa 53:5: Isaiah explains why the Servant is pierced—bearing our sins as the substitutionary Lamb.'
-        },
-        {
-          ref: 'John 1:29',
-          bookIdx: 42,
-          text: 'The next day John saw Jesus coming toward him and said, “Look, the Lamb of God, who takes away the sin of the world!”',
-          linkInsight: 'Isa 53:5 -> John 1:29: John the Baptist unites Moriah, Passover, and Isaiah 53 in one title—the Lamb of God.'
-        },
-        {
-          ref: 'John 19:24',
-          bookIdx: 42,
-          text: 'So they said to one another, “Let us not tear it. Instead, let us cast lots to see who gets it.” This was to fulfill the Scripture: “They divided My garments among them, and cast lots for My clothing.” So that is what the soldiers did.',
-          linkInsight: 'John 1:29 -> John 19:24: At the cross, soldiers fulfill Psalm 22:18 down to the seamless robe.'
-        },
-        {
-          ref: '1 Pet 2:24',
-          bookIdx: 59,
-          text: 'He Himself bore our sins in His body on the tree, so that we might die to sin and live to righteousness. “By His stripes you are healed.”',
-          linkInsight: 'John 19:24 -> 1 Pet 2:24: Peter quotes Isaiah 53 directly, sealing the cross as our healing and righteousness.'
-        }
-      ]
-    },
-    {
-      id: 'creation-eternal-word',
-      level: 3,
-      pack: 'systematic',
-      title: 'Creation & Eternal Word Web',
-      themeColor: '#38BDF8',
-      summary: 'Genesis 1 echoes into Psalms, Proverbs, Colossians, Hebrews, and the throne room of Revelation.',
-      nodes: [
-        {
-          ref: 'Gen 1:1',
-          bookIdx: 0,
-          text: 'In the beginning God created the heavens and the earth.',
-          linkInsight: 'Anchor Origin: Before time or matter existed, the eternal God spoke all creation into being.'
-        },
-        {
-          ref: 'Ps 33:6',
-          bookIdx: 18,
-          text: 'By the word of the LORD the heavens were made, and all the stars by the breath of His mouth.',
-          linkInsight: 'Gen 1:1 -> Ps 33:6: Creation happened specifically through the Word and Breath (Spirit) of the LORD.'
-        },
-        {
-          ref: 'Prov 8:22',
-          bookIdx: 19,
-          text: '“The LORD possessed me at the beginning of His way, before His deeds of old.”',
-          linkInsight: 'Ps 33:6 -> Prov 8:22: Divine Wisdom stood with the Creator before the dawn of the universe.'
-        },
-        {
-          ref: 'John 1:1',
-          bookIdx: 42,
-          text: 'In the beginning was the Word, and the Word was with God, and the Word was God.',
-          linkInsight: 'Prov 8:22 -> John 1:1: John echoes Gen 1:1—the eternal Word was already with God and is God.'
-        },
-        {
-          ref: 'Col 1:16',
-          bookIdx: 50,
-          text: 'For in Him all things were created, things in heaven and on earth, visible and invisible, whether thrones or dominions or rulers or authorities. All things were created through Him and for Him.',
-          linkInsight: 'John 1:1 -> Col 1:16: Paul affirms every visible and invisible realm was created through Christ and for Christ.'
-        },
-        {
-          ref: 'Heb 1:2',
-          bookIdx: 57,
-          text: 'But in these last days He has spoken to us by His Son, whom He appointed heir of all things, and through whom He made the universe.',
-          linkInsight: 'Col 1:16 -> Heb 1:2: The Son is both the Agent who framed the ages and the Heir of all creation.'
-        },
-        {
-          ref: 'Rev 4:11',
-          bookIdx: 65,
-          text: '“You are worthy, our Lord and God, to receive glory and honor and power, for You created all things; by Your will they exist and came to be.”',
-          linkInsight: 'Heb 1:2 -> Rev 4:11: Heaven’s final hymn crowns the Creator—every galaxy exists by His sovereign will.'
-        }
-      ]
-    },
-    {
-      id: 'davidic-throne-king',
-      level: 4,
-      pack: 'redemption',
-      title: 'Davidic Throne & King Web',
-      themeColor: '#A855F7',
-      summary: 'From Judah’s scepter and Balaam’s star to David’s everlasting throne and the Bright Morning Star.',
-      nodes: [
-        {
-          ref: 'Gen 49:10',
-          bookIdx: 0,
-          text: 'The scepter will not depart from Judah, nor the staff from between his feet, until Shiloh comes and the allegiance of the nations is his.',
-          linkInsight: 'Anchor Kingship: Jacob blesses Judah with an enduring royal scepter commanding the nations’ obedience.'
-        },
-        {
-          ref: 'Num 24:17',
-          bookIdx: 3,
-          text: 'I see him, but not now; I behold him, but not near. A star will come forth from Jacob, and a scepter will rise from Israel.',
-          linkInsight: 'Gen 49:10 -> Num 24:17: Even Balaam prophesies a rising Star and Scepter coming out of Jacob.'
-        },
-        {
-          ref: '2 Sam 7:16',
-          bookIdx: 9,
-          text: 'Your house and kingdom will endure forever before Me, and your throne will be established forever.',
-          linkInsight: 'Num 24:17 -> 2 Sam 7:16: God covenants with David that his royal throne will stand forever.'
-        },
-        {
-          ref: 'Ps 110:1',
-          bookIdx: 18,
-          text: 'The LORD said to my Lord: “Sit at My right hand until I make Your enemies a footstool for Your feet.”',
-          linkInsight: '2 Sam 7:16 -> Ps 110:1: David calls his coming Heir “my Lord,” enthroned at the Father’s right hand.'
-        },
-        {
-          ref: 'Zech 9:9',
-          bookIdx: 37,
-          text: 'Rejoice greatly, O Daughter of Zion! Shout in triumph, O Daughter of Jerusalem! See, your King comes to you, righteous and victorious, humble and riding on a donkey, on a colt, the foal of a donkey.',
-          linkInsight: 'Ps 110:1 -> Zech 9:9: Yet Israel’s triumphant King enters Jerusalem in humility on a donkey’s colt.'
-        },
-        {
-          ref: 'Matt 21:5',
-          bookIdx: 39,
-          text: '“Say to the Daughter of Zion, ‘See, your King comes to you, gentle and riding on a donkey, on a colt, the foal of a donkey.’”',
-          linkInsight: 'Zech 9:9 -> Matt 21:5: On Palm Sunday, Jesus rides into Jerusalem fulfilling Zechariah’s sign.'
-        },
-        {
-          ref: 'Luke 1:32',
-          bookIdx: 41,
-          text: 'He will be great and will be called the Son of the Most High. The Lord God will give Him the throne of His father David,',
-          linkInsight: 'Matt 21:5 -> Luke 1:32: Gabriel links the Annunciation directly to David’s everlasting throne.'
-        },
-        {
-          ref: 'Rev 22:16',
-          bookIdx: 65,
-          text: '“I, Jesus, have sent My angel to give you this testimony for the churches. I am the Root and the Offspring of David, the bright Morning Star.”',
-          linkInsight: 'Luke 1:32 -> Rev 22:16: Jesus unites Balaam’s Star and David’s Covenant—the Root, Offspring, and Morning Star.'
-        }
-      ]
-    },
-    {
-      id: 'new-covenant-spirit',
-      level: 5,
-      pack: 'systematic',
-      title: 'New Covenant & Spirit Web',
-      themeColor: '#10B981',
-      summary: 'God promises circumcised hearts, the Law written within, and the outpouring of His Spirit.',
-      nodes: [
-        {
-          ref: 'Deut 30:6',
-          bookIdx: 4,
-          text: 'The LORD your God will circumcise your hearts and the hearts of your descendants, and you will love Him with all your heart and with all your soul, so that you may live.',
-          linkInsight: 'Anchor Heart-Renewal: Moses foresees a day when God Himself transforms Israel’s heart from within.'
-        },
-        {
-          ref: 'Jer 31:33',
-          bookIdx: 23,
-          text: '“But this is the covenant I will make with the house of Israel after those days,” declares the LORD. “I will put My law in their minds and inscribe it on their hearts. And I will be their God, and they will be My people.”',
-          linkInsight: 'Deut 30:6 -> Jer 31:33: Jeremiah names this heart transformation the New Covenant written on hearts, not stone.'
-        },
-        {
-          ref: 'Ezek 36:26',
-          bookIdx: 25,
-          text: 'I will give you a new heart and put a new spirit within you; I will remove your heart of stone and give you a heart of flesh.',
-          linkInsight: 'Jer 31:33 -> Ezek 36:26: Ezekiel adds that God’s Spirit will replace stony hearts with living obedience.'
-        },
-        {
-          ref: 'Joel 2:28',
-          bookIdx: 28,
-          text: 'And afterward, I will pour out My Spirit on all people. Your sons and daughters will prophesy, your old men will dream dreams, your young men will see visions.',
-          linkInsight: 'Ezek 36:26 -> Joel 2:28: Joel widens the promise—God’s Spirit will pour out upon all flesh.'
-        },
-        {
-          ref: 'Acts 2:17',
-          bookIdx: 43,
-          text: '“In the last days, God says, I will pour out My Spirit on all people. Your sons and daughters will prophesy, your young men will see visions, your old men will dream dreams.”',
-          linkInsight: 'Joel 2:28 -> Acts 2:17: At Pentecost, Peter proclaims Joel’s prophecy fulfilled as the Spirit descends.'
-        },
-        {
-          ref: '2 Cor 3:6',
-          bookIdx: 46,
-          text: 'And He has qualified us as ministers of a new covenant, not of the letter but of the Spirit; for the letter kills, but the Spirit gives life.',
-          linkInsight: 'Acts 2:17 -> 2 Cor 3:6: Paul contrasts tablets of stone with the life-giving New Covenant of the Spirit.'
-        },
-        {
-          ref: 'Heb 8:10',
-          bookIdx: 57,
-          text: '“For this is the covenant I will make with the house of Israel after those days, declares the Lord. I will put My laws in their minds and inscribe them on their hearts. And I will be their God, and they will be My people.”',
-          linkInsight: '2 Cor 3:6 -> Heb 8:10: Hebrews quotes Jeremiah 31 in full—sealed forever by Christ our High Priest.'
-        }
-      ]
-    },
-    {
-      id: 'resurrection-victory',
-      level: 6,
-      pack: 'redemption',
-      title: 'Resurrection & Eternal Victory Web',
-      themeColor: '#F97316',
-      summary: 'Job’s Redeemer, David’s incorruptible Holy One, and Hosea’s defeated grave triumph in the empty tomb.',
-      nodes: [
-        {
-          ref: 'Job 19:25',
-          bookIdx: 17,
-          text: 'But I know that my Redeemer lives, and in the end He will stand upon the earth.',
-          linkInsight: 'Anchor Hope: Out of deepest affliction, Job confesses a living Redeemer who will stand upon the earth.'
-        },
-        {
-          ref: 'Ps 16:10',
-          bookIdx: 18,
-          text: 'For You will not abandon my soul to Sheol, nor will You let Your Holy One see decay.',
-          linkInsight: 'Job 19:25 -> Ps 16:10: David prophesies that God’s Holy One will not remain in the grave or decay.'
-        },
-        {
-          ref: 'Hos 13:14',
-          bookIdx: 27,
-          text: 'I will ransom them from the power of Sheol; I will redeem them from death. Where, O Death, are your plagues? Where, O Sheol, is your sting?',
-          linkInsight: 'Ps 16:10 -> Hos 13:14: Hosea taunts death and the grave because the Redeemer will ransom His people.'
-        },
-        {
-          ref: 'Matt 28:6',
-          bookIdx: 39,
-          text: 'He is not here; He has risen, just as He said! Come, see the place where He lay.',
-          linkInsight: 'Hos 13:14 -> Matt 28:6: On Easter morning, the empty tomb proves death’s power is broken forever.'
-        },
-        {
-          ref: 'Acts 2:27',
-          bookIdx: 43,
-          text: '“because You will not abandon my soul to Hades, nor will You let Your Holy One see decay.”',
-          linkInsight: 'Matt 28:6 -> Acts 2:27: Peter proves from Psalm 16 that David spoke of Jesus’ bodily resurrection.'
-        },
-        {
-          ref: '1 Cor 15:55',
-          bookIdx: 45,
-          text: '“Where, O Death, is your victory? Where, O Death, is your sting?”',
-          linkInsight: 'Acts 2:27 -> 1 Cor 15:55: Paul echoes Hosea 13:14 in triumph—in the risen Christ, death is swallowed up.'
-        },
-        {
-          ref: 'Rev 1:18',
-          bookIdx: 65,
-          text: '“I am the Living One; I was dead, and behold, now I am alive forever and ever! And I hold the keys of Death and of Hades.”',
-          linkInsight: '1 Cor 15:55 -> Rev 1:18: The risen Lord holds the keys of Death and Hades—our eternal guarantee.'
-        }
-      ]
-    },
-    {
-      id: 'faith-justification',
-      level: 7,
-      pack: 'systematic',
-      title: 'Faith & Justification Web',
-      themeColor: '#EAB308',
-      summary: 'Abraham believed God, Habakkuk lived by faith, and Paul & Hebrews anchor justification by grace.',
-      nodes: [
-        {
-          ref: 'Gen 15:6',
-          bookIdx: 0,
-          text: 'Abram believed the LORD, and it was credited to him as righteousness.',
-          linkInsight: 'Anchor Faith: Before the Mosaic law existed, Abram was counted righteous simply by trusting God’s promise.'
-        },
-        {
-          ref: 'Hab 2:4',
-          bookIdx: 34,
-          text: 'Look at the proud one; his soul is not upright—but the righteous will live by faith.',
-          linkInsight: 'Gen 15:6 -> Hab 2:4: Habakkuk crystallizes covenant survival into one golden banner—the righteous live by faith.'
-        },
-        {
-          ref: 'Ps 32:1',
-          bookIdx: 18,
-          text: 'Blessed is he whose transgressions are forgiven, whose sins are covered.',
-          linkInsight: 'Hab 2:4 -> Ps 32:1: David rejoices that God freely forgives and does not count sin against the believer.'
-        },
-        {
-          ref: 'Rom 1:17',
-          bookIdx: 44,
-          text: 'For the gospel reveals the righteousness of God that comes by faith from start to finish, just as it is written: “The righteous will live by faith.”',
-          linkInsight: 'Ps 32:1 -> Rom 1:17: Paul launches Romans by quoting Habakkuk 2:4—righteousness is by faith from first to last.'
-        },
-        {
-          ref: 'Rom 4:3',
-          bookIdx: 44,
-          text: 'For what does the Scripture say? “Abraham believed God, and it was credited to him as righteousness.”',
-          linkInsight: 'Rom 1:17 -> Rom 4:3: Paul links Genesis 15:6 and Psalm 32:1 together as the twin pillars of justification.'
-        },
-        {
-          ref: 'Gal 3:11',
-          bookIdx: 47,
-          text: 'Now it is clear that no one is justified before God by the law, because, “The righteous will live by faith.”',
-          linkInsight: 'Rom 4:3 -> Gal 3:11: To the Galatians, Paul again cites Habakkuk—the law cannot justify, only faith in Christ.'
-        },
-        {
-          ref: 'Heb 10:38',
-          bookIdx: 57,
-          text: '“But My righteous one will live by faith; and if he shrinks back, I will take no pleasure in him.”',
-          linkInsight: 'Gal 3:11 -> Heb 10:38: Hebrews rallies enduring believers with the same Habakkuk promise all the way home.'
-        }
-      ]
-    },
-    {
-      id: 'good-shepherd-refuge',
-      level: 8,
-      pack: 'christmas',
-      title: 'Good Shepherd & Refuge Web',
-      themeColor: '#14B8A6',
-      summary: 'From Psalm 23 and Ezekiel’s promised Shepherd to Jesus laying down His life and shepherding eternity.',
-      nodes: [
-        {
-          ref: 'Ps 23:1',
-          bookIdx: 18,
-          text: 'The LORD is my shepherd; I shall not want.',
-          linkInsight: 'Anchor Shepherd: David testifies that Yahweh Himself leads, feeds, and guards His flock.'
-        },
-        {
-          ref: 'Isa 40:11',
-          bookIdx: 22,
-          text: 'He tends His flock like a shepherd; He gathers the lambs in His arms and carries them close to His heart. He gently leads the nursing ewes.',
-          linkInsight: 'Ps 23:1 -> Isa 40:11: Isaiah pictures the coming Lord tenderly carrying the lambs close to His heart.'
-        },
-        {
-          ref: 'Ezek 34:11',
-          bookIdx: 25,
-          text: 'For this is what the Lord GOD says: “Behold, I Myself will search for My flock and seek them out.”',
-          linkInsight: 'Isa 40:11 -> Ezek 34:11: When earthly shepherds fail, God pledges to come personally to rescue His sheep.'
-        },
-        {
-          ref: 'John 10:11',
-          bookIdx: 42,
-          text: 'I am the good shepherd. The good shepherd lays down His life for the sheep.',
-          linkInsight: 'Ezek 34:11 -> John 10:11: Jesus steps forward as Yahweh’s promised Shepherd—and lays down His life for the flock.'
-        },
-        {
-          ref: 'Heb 13:20',
-          bookIdx: 57,
-          text: 'Now may the God of peace, who through the blood of the eternal covenant brought back from the dead our Lord Jesus, that great Shepherd of the sheep,',
-          linkInsight: 'John 10:11 -> Heb 13:20: Raised from the dead by the blood of the eternal covenant, Jesus is the Great Shepherd.'
-        },
-        {
-          ref: '1 Pet 5:4',
-          bookIdx: 59,
-          text: 'And when the Chief Shepherd appears, you will receive the crown of glory that will never fade away.',
-          linkInsight: 'Heb 13:20 -> 1 Pet 5:4: Peter reminds under-shepherds that the Chief Shepherd is returning with an unfading crown.'
-        },
-        {
-          ref: 'Rev 7:17',
-          bookIdx: 65,
-          text: 'For the Lamb in the center of the throne will be their shepherd. He will lead them to springs of living water, and God will wipe away every tear from their eyes.',
-          linkInsight: '1 Pet 5:4 -> Rev 7:17: In glory, the slain Lamb is forever our Shepherd beside springs of living water.'
-        }
-      ]
-    }
-  ];
+  function getBookIdx(ref) {
+    var sp = ref.lastIndexOf(' ');
+    var bk = sp !== -1 ? ref.slice(0, sp) : ref;
+    return BOOK_IDX_MAP[bk] !== undefined ? BOOK_IDX_MAP[bk] : 0;
+  }
 
-  var DECOY_POOL = [
-    {
-      ref: 'Josh 1:9',
-      bookIdx: 5,
-      text: 'Have I not commanded you to be strong and courageous? Do not be afraid; do not be discouraged, for the LORD your God is with you wherever you go.',
-      decoyHint: 'Josh 1:9 promises God’s courage for Joshua entering Canaan—check the specific thread clue for this web!'
-    },
-    {
-      ref: 'Prov 3:5',
-      bookIdx: 19,
-      text: 'Trust in the LORD with all your heart, and lean not on your own understanding;',
-      decoyHint: 'Prov 3:5 is timeless wisdom on trusting God, though it isn’t the next cross-reference link in this chain.'
-    },
-    {
-      ref: 'Eccl 3:1',
-      bookIdx: 20,
-      text: 'To everything there is a season, and a time for every purpose under heaven:',
-      decoyHint: 'Eccl 3:1 speaks about God’s appointed seasons—follow the glowing thread toward this chain’s next link!'
-    },
-    {
-      ref: 'Ps 119:105',
-      bookIdx: 18,
-      text: 'Your word is a lamp to my feet and a light to my path.',
-      decoyHint: 'Ps 119:105 celebrates Scripture’s guidance, but belongs to the Word-as-Light thread rather than this exact chord.'
-    },
-    {
-      ref: 'Matt 28:19',
-      bookIdx: 39,
-      text: 'Therefore go and make disciples of all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Spirit,',
-      decoyHint: 'Matt 28:19 is the Great Commission—powerful truth, yet a different branch from the current link!'
-    },
-    {
-      ref: 'Rom 8:28',
-      bookIdx: 44,
-      text: 'And we know that God works all things together for the good of those who love Him, who are called according to His purpose.',
-      decoyHint: 'Rom 8:28 teaches God’s providence—awesome anchor, but look closely at the cross-reference clue!'
-    },
-    {
-      ref: 'Phil 4:13',
-      bookIdx: 49,
-      text: 'I can do all things through Christ who gives me strength.',
-      decoyHint: 'Phil 4:13 is Paul’s secret of contentment in Christ—try tapping Sense if you need the true cross-reference.'
-    },
-    {
-      ref: 'Eph 2:8',
-      bookIdx: 48,
-      text: 'For it is by grace you have been saved through faith, and this not from yourselves; it is the gift of God,',
-      decoyHint: 'Eph 2:8 teaches salvation by grace—close thematically, yet check the exact citation order for this chain!'
-    },
-    {
-      ref: 'Isa 40:31',
-      bookIdx: 22,
-      text: 'But those who wait upon the LORD will renew their strength; they will mount up with wings like eagles; they will run and not grow weary; they will walk and not faint.',
-      decoyHint: 'Isa 40:31 promises renewed strength for the weary—different chapter thread from this target.'
-    },
-    {
-      ref: 'Jer 29:11',
-      bookIdx: 23,
-      text: '“For I know the plans I have for you,” declares the LORD, “plans to prosper you and not to harm you, to give you a future and a hope.”',
-      decoyHint: 'Jer 29:11 speaks to the exiles in Babylon—look for the verse directly echoing your current anchor.'
-    },
-    {
-      ref: '1 Cor 13:4',
-      bookIdx: 45,
-      text: 'Love is patient, love is kind. It does not envy, it does not boast, it is not proud.',
-      decoyHint: '1 Cor 13:4 defines Christian agape love—separate thread from this current web chord.'
-    },
-    {
-      ref: 'Jas 1:5',
-      bookIdx: 58,
-      text: 'Now if any of you lacks wisdom, he should ask God, who gives generously to all without finding fault, and it will be given to him.',
-      decoyHint: 'Jas 1:5 invites prayer for wisdom—great verse, but not the next chord in this chain.'
-    },
-    {
-      ref: 'Dan 7:13',
-      bookIdx: 26,
-      text: 'In my vision in the night I continued to watch, and I saw One like the Son of Man coming with the clouds of heaven.',
-      decoyHint: 'Dan 7:13 reveals the heavenly Son of Man—great messianic truth, though outside this specific level’s chain.'
-    },
-    {
-      ref: 'Neh 8:10',
-      bookIdx: 15,
-      text: 'Do not grieve, for the joy of the LORD is your strength.',
-      decoyHint: 'Neh 8:10 celebrates covenant joy—check the Insight Pill for the exact next scripture link.'
-    },
-    {
-      ref: 'Col 3:23',
-      bookIdx: 50,
-      text: 'Whatever you do, work at it with your whole being, for the Lord and not for men,',
-      decoyHint: 'Col 3:23 encourages wholehearted service—watch out for decoy towers between true cross-references!'
-    },
-    {
-      ref: '1 John 4:8',
-      bookIdx: 61,
-      text: 'Whoever does not love does not know God, because God is love.',
-      decoyHint: '1 John 4:8 declares God’s loving nature—distinct from this web’s targeted citation.'
-    }
-  ];
+  var RAW_VERSES = {"Isa 7:14":"Therefore the Lord Himself will give you a sign: Behold, the virgin will be with child and give birth to a son, and will call Him Immanuel.","Matt 1:23":"“Behold, the virgin will be with child and will give birth to a son, and they will call Him Immanuel” (which means, “God with us”).","Isa 9:6":"For unto us a child is born, unto us a son is given, and the government will be upon His shoulders. And He will be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.","Luke 1:35":"The angel replied, “The Holy Spirit will come upon you, and the power of the Most High will overshadow you. So the Holy One to be born will be called the Son of God.","Mic 5:2":"But you, Bethlehem Ephrathah, who are small among the clans of Judah, out of you will come forth for Me One to be ruler over Israel—One whose origins are of old, from the days of eternity.","Gal 4:4":"But when the time had fully come, God sent His Son, born of a woman, born under the law,","John 1:14":"The Word became flesh and made His dwelling among us. We have seen His glory, the glory of the one and only Son from the Father, full of grace and truth.","Ps 46:7":"The LORD of Hosts is with us; the God of Jacob is our fortress. Selah","Luke 2:11":"Today in the city of David a Savior has been born to you. He is Christ the Lord!","Matt 1:20":"But after he had pondered these things, an angel of the Lord appeared to him in a dream and said, “Joseph, son of David, do not be afraid to embrace Mary as your wife, for the One conceived in her is from the Holy Spirit.","Rom 1:3":"regarding His Son, who was a descendant of David according to the flesh,","1 Tim 3:16":"By common confession, the mystery of godliness is great: He appeared in the flesh, was vindicated by the Spirit, was seen by angels, was proclaimed among the nations, was believed in throughout the world, was taken up in glory.","1 John 4:9":"This is how God’s love was revealed among us: God sent His one and only Son into the world, so that we might live through Him.","Matt 28:20":"and teaching them to obey all that I have commanded you. And surely I am with you always, even to the end of the age.”","Titus 3:4":"But when the kindness of God our Savior and His love for mankind appeared,","Luke 2:14":"“Glory to God in the highest, and on earth peace to men on whom His favor rests!”","Matt 2:6":"‘But you, Bethlehem, in the land of Judah, are by no means least among the rulers of Judah, for out of you will come a ruler who will be the shepherd of My people Israel.’”","2 Sam 7:12":"And when your days are fulfilled and you rest with your fathers, I will raise up your descendant after you, who will come from your own body, and I will establish his kingdom.","Heb 2:14":"Now since the children have flesh and blood, He too shared in their humanity, so that by His death He might destroy him who holds the power of death, that is, the devil,","John 1:1":"In the beginning was the Word, and the Word was with God, and the Word was God.","Gen 1:1":"In the beginning God created the heavens and the earth.","Col 1:16":"For in Him all things were created, things in heaven and on earth, visible and invisible, whether thrones or dominions or rulers or authorities. All things were created through Him and for Him.","Rev 19:13":"He is dressed in a robe dipped in blood, and His name is The Word of God.","John 17:5":"And now, Father, glorify Me in Your presence with the glory I had with You before the world existed.","1 John 1:1":"That which was from the beginning, which we have heard, which we have seen with our own eyes, which we have gazed upon and touched with our own hands—this is the Word of life.","Ps 33:6":"By the word of the LORD the heavens were made, and all the stars by the breath of His mouth.","Heb 11:3":"By faith we understand that the universe was formed at God’s command, so that what is seen was not made out of what was visible.","Heb 1:2":"But in these last days He has spoken to us by His Son, whom He appointed heir of all things, and through whom He made the universe.","Col 1:17":"He is before all things, and in Him all things hold together.","Rev 22:13":"I am the Alpha and the Omega, the First and the Last, the Beginning and the End.”","Gen 1:3":"And God said, “Let there be light,” and there was light.","2 Pet 3:5":"But they deliberately overlook the fact that long ago by God’s word the heavens existed and the earth was formed out of water and by water,","Rev 4:11":"“Worthy are You, our Lord and God, to receive glory and honor and power, for You created all things; by Your will they exist and were created.”","John 1:3":"Through Him all things were made, and without Him nothing was made that has been made.","1 Cor 8:6":"yet for us there is but one God, the Father, from whom all things came and for whom we exist. And there is but one Lord, Jesus Christ, through whom all things came and through whom we exist.","Heb 1:3":"The Son is the radiance of God’s glory and the exact representation of His nature, upholding all things by His powerful word. After He had provided purification for sins, He sat down at the right hand of the Majesty on high.","Prov 8:22":"The LORD created me as His first course, before His works of old.","John 1:4":"In Him was life, and that life was the light of men.","Rev 1:8":"“I am the Alpha and the Omega,” says the Lord God, who is and was and is to come—the Almighty.","Isa 53:5":"But He was pierced for our transgressions, He was crushed for our iniquities; the punishment that brought us peace was upon Him, and by His stripes we are healed.","1 Pet 2:24":"He Himself bore our sins in His body on the tree, so that we might die to sin and live to righteousness. “By His stripes you are healed.”","2 Cor 5:21":"God made Him who knew no sin to be sin on our behalf, so that in Him we might become the righteousness of God.","John 1:29":"The next day John saw Jesus coming toward him and said, “Look, the Lamb of God, who takes away the sin of the world!","1 Pet 3:18":"For Christ also suffered for sins once for all, the righteous for the unrighteous, to bring you to God. He was put to death in the body but made alive in the Spirit,","Rom 5:8":"But God proves His love for us in this: While we were still sinners, Christ died for us.","Isa 53:4":"Surely He took up our infirmities and carried our sorrows; yet we considered Him stricken, struck down by God, and afflicted.","Matt 8:17":"This was to fulfill what was spoken through the prophet Isaiah: “He took up our infirmities and carried our diseases.”","Gal 3:13":"Christ redeemed us from the curse of the law by becoming a curse for us. For it is written: “Cursed is everyone who is hung on a tree.”","Exod 12:13":"The blood on the houses where you are staying will be a sign; when I see the blood, I will pass over you. No plague will fall on you to destroy you when I strike the land of Egypt.","Gen 22:8":"Abraham answered, “God Himself will provide the lamb for the burnt offering, my son.” And the two walked on together.","Isa 53:6":"We all like sheep have gone astray, each one has turned to his own way; and the LORD has laid upon Him the iniquity of us all.","Heb 9:28":"so also Christ was offered once to bear the sins of many; and He will appear a second time, not to bear sin, but to bring salvation to those who eagerly await Him.","Matt 20:28":"just as the Son of Man did not come to be served, but to serve, and to give His life as a ransom for many.”","Deut 21:23":"you must not leave the body on the tree overnight, but you must be sure to bury him that day, because anyone who is hung on a tree is under God’s curse. You must not defile the land that the LORD your God is giving you as an inheritance.","1 Cor 5:7":"Get rid of the old leaven, that you may be a new unleavened batch, as you really are. For Christ, our Passover lamb, has been sacrificed.","1 John 1:7":"But if we walk in the light as He is in the light, we have fellowship with one another, and the blood of Jesus His Son cleanses us from all sin.","Ps 22:16":"For dogs surround me; a band of evil men encircles me; they have pierced my hands and feet.","Rev 5:9":"And they sang a new song: “Worthy are You to take the scroll and open its seals, because You were slain, and by Your blood You purchased for God those from every tribe and tongue and people and nation.","Gen 3:15":"And I will put enmity between you and the woman, and between your seed and her seed. He will crush your head, and you will strike his heel.”","Rom 16:20":"The God of peace will soon crush Satan under your feet. The grace of our Lord Jesus Christ be with you.","1 John 3:8":"The one who practices sin is of the devil, because the devil has been sinning from the very start. This is why the Son of God was revealed, to destroy the works of the devil.","Rev 12:17":"And the dragon was enraged at the woman and went to make war with the rest of her children, who keep the commandments of God and hold to the testimony of Jesus. And the dragon stood on the shore of the sea.","Luke 10:19":"Behold, I have given you authority to tread on snakes and scorpions, and over all the power of the enemy. Nothing will harm you.","Ps 91:13":"You will tread on the lion and cobra; you will trample the young lion and serpent.","Col 2:15":"And having disarmed the powers and authorities, He made a public spectacle of them, triumphing over them by the cross.","Gen 12:3":"I will bless those who bless you and curse those who curse you; and all the families of the earth will be blessed through you.”","2 Sam 7:16":"Your house and kingdom will endure forever before Me, and your throne will be established forever.”","Rev 12:9":"And the great dragon was hurled down—that ancient serpent called the devil and Satan, the deceiver of the whole world. He was hurled to the earth, and his angels with him.","Rev 20:10":"And the devil who had deceived them was thrown into the lake of fire and sulfur, into which the beast and the false prophet had already been thrown. There they will be tormented day and night forever and ever.","2 Tim 1:10":"And now He has revealed this grace through the appearing of our Savior, Christ Jesus, who has abolished death and illuminated the way to life and immortality through the gospel,","John 12:31":"Now judgment is upon this world; now the prince of this world will be cast out.","Gal 3:16":"The promises were spoken to Abraham and to his seed. The Scripture does not say, “and to seeds,” meaning many, but “and to your seed,” meaning One, who is Christ.","Gen 22:18":"And through your offspring all nations of the earth will be blessed, because you have obeyed My voice.”","Gen 49:10":"The scepter will not depart from Judah, nor the staff from between his feet, until Shiloh comes and the allegiance of the nations is his.","Luke 1:32":"He will be great and will be called the Son of the Most High. The Lord God will give Him the throne of His father David,","Rev 22:16":"“I, Jesus, have sent My angel to give you this testimony for the churches. I am the Root and the Offspring of David, the bright Morning Star.”","Ps 23:1":"A Psalm of David. The LORD is my shepherd; I shall not want.","John 10:11":"I am the good shepherd. The good shepherd lays down His life for the sheep.","Isa 40:11":"He tends His flock like a shepherd; He gathers the lambs in His arms and carries them close to His heart. He gently leads the nursing ewes.","Phil 4:19":"And my God will supply all your needs according to His glorious riches in Christ Jesus.","Ezek 34:11":"For this is what the Lord GOD says: ‘Behold, I Myself will search for My flock and seek them out.","Rev 7:17":"For the Lamb in the center of the throne will be their shepherd. ‘He will lead them to springs of living water,’ and ‘God will wipe away every tear from their eyes.’”","John 10:27":"My sheep listen to My voice; I know them, and they follow Me.","Heb 13:20":"Now may the God of peace, who through the blood of the eternal covenant brought back from the dead our Lord Jesus, that great Shepherd of the sheep,","1 Pet 5:4":"And when the Chief Shepherd appears, you will receive the crown of glory that will never fade away.","Ps 23:4":"Even though I walk through the valley of the shadow of death, I will fear no evil, for You are with me; Your rod and Your staff, they comfort me.","Matt 6:33":"But seek first the kingdom of God and His righteousness, and all these things will be added unto you.","John 10:14":"I am the good shepherd. I know My sheep and My sheep know Me,","1 Pet 2:25":"For “you were like sheep going astray,” but now you have returned to the Shepherd and Overseer of your souls.","John 10:16":"I have other sheep that are not of this fold. I must bring them in as well, and they will listen to My voice. Then there will be one flock and one shepherd.","Luke 19:10":"For the Son of Man came to seek and to save the lost.”","Ps 80:1":"For the choirmaster. To the tune of “The Lilies of the Covenant.” A Psalm of Asaph. Hear us, O Shepherd of Israel, who leads Joseph like a flock; You who sit enthroned between the cherubim, shine forth","Ps 23:6":"Surely goodness and mercy will follow me all the days of my life, and I will dwell in the house of the LORD forever.","Heb 13:5":"Keep your lives free from the love of money and be content with what you have, for God has said: “Never will I leave you, never will I forsake you.”","Ps 34:9":"Fear the LORD, you His saints, for those who fear Him lack nothing.","John 11:25":"Jesus said to her, “I am the resurrection and the life. Whoever believes in Me will live, even though he dies.","1 Thess 4:14":"For since we believe that Jesus died and rose again, we also believe that God will bring with Jesus those who have fallen asleep in Him.","1 Cor 15:20":"But Christ has indeed been raised from the dead, the firstfruits of those who have fallen asleep.","John 5:21":"For just as the Father raises the dead and gives them life, so also the Son gives life to whom He wishes.","Job 19:25":"But I know that my Redeemer lives, and in the end He will stand upon the earth.","1 John 5:11":"And this is that testimony: God has given us eternal life, and this life is in His Son.","Rom 8:11":"And if the Spirit of Him who raised Jesus from the dead is living in you, He who raised Christ Jesus from the dead will also give life to your mortal bodies through His Spirit, who lives in you.","Isa 26:19":"Your dead will live; their bodies will rise. Awake and sing, you who dwell in the dust! For your dew is like the dew of the morning, and the earth will bring forth her dead.","Matt 28:6":"He is not here; He has risen, just as He said! Come, see the place where He lay.","1 Cor 15:55":"“Where, O Death, is your victory? Where, O Death, is your sting?”","John 3:36":"Whoever believes in the Son has eternal life. Whoever rejects the Son will not see life. Instead, the wrath of God remains on him.”","2 Cor 4:14":"knowing that the One who raised the Lord Jesus will also raise us with Jesus and present us with you in His presence.","Rom 6:4":"We were therefore buried with Him through baptism into death, in order that, just as Christ was raised from the dead through the glory of the Father, we too may walk in newness of life.","1 Thess 4:16":"For the Lord Himself will descend from heaven with a loud command, with the voice of an archangel, and with the trumpet of God, and the dead in Christ will be the first to rise.","Ps 16:10":"For You will not abandon my soul to Sheol, nor will You let Your Holy One see decay.","Acts 2:27":"because You will not abandon my soul to Hades, nor will You let Your Holy One see decay.","Hos 13:14":"I will ransom them from the power of Sheol; I will redeem them from Death. Where, O Death, are your plagues? Where, O Sheol, is your sting? Compassion is hidden from My eyes.","Rev 1:18":"the Living One. I was dead, and behold, now I am alive forever and ever! And I hold the keys of Death and of Hades.","1 Pet 1:3":"Blessed be the God and Father of our Lord Jesus Christ! By His great mercy He has given us new birth into a living hope through the resurrection of Jesus Christ from the dead,","Hab 2:4":"Look at the proud one; his soul is not upright—but the righteous will live by faith—","Rom 1:17":"For the gospel reveals the righteousness of God that comes by faith from start to finish, just as it is written: “The righteous will live by faith.”","Gal 3:11":"Now it is clear that no one is justified before God by the law, because, “The righteous will live by faith.”","Heb 10:38":"But My righteous one will live by faith; and if he shrinks back, I will take no pleasure in him.”","Gen 15:6":"Abram believed the LORD, and it was credited to him as righteousness.","Eph 2:8":"For it is by grace you have been saved through faith, and this not from yourselves; it is the gift of God,","Rom 3:28":"For we maintain that a man is justified by faith apart from works of the law.","Rom 4:3":"For what does the Scripture say? “Abraham believed God, and it was credited to him as righteousness.”","Gal 2:16":"know that a man is not justified by works of the law, but by faith in Jesus Christ. So we, too, have believed in Christ Jesus, that we may be justified by faith in Christ and not by works of the law, because by works of the law no one will be justified.","Heb 11:1":"Now faith is the assurance of what we hope for and the certainty of what we do not see.","Heb 11:6":"And without faith it is impossible to please God. For anyone who approaches Him must believe that He exists and that He rewards those who earnestly seek Him.","Rom 5:1":"Therefore, since we have been justified through faith, we have peace with God through our Lord Jesus Christ,","Phil 3:9":"and be found in Him, not having my own righteousness from the law, but that which is through faith in Christ, the righteousness from God on the basis of faith.","Jas 2:23":"And the Scripture was fulfilled that says, “Abraham believed God, and it was credited to him as righteousness,” and he was called a friend of God.","Rom 3:22":"And this righteousness from God comes through faith in Jesus Christ to all who believe. There is no distinction,","Rom 10:17":"Consequently, faith comes by hearing, and hearing by the word of Christ.","2 Cor 5:7":"For we walk by faith, not by sight.","Heb 11:8":"By faith Abraham, when called to go to a place he would later receive as his inheritance, obeyed and went, without knowing where he was going.","1 John 5:4":"because everyone born of God overcomes the world. And this is the victory that has overcome the world: our faith.","Rev 21:4":"‘He will wipe away every tear from their eyes,’ and there will be no more death or mourning or crying or pain, for the former things have passed away.”","Isa 25:8":"He will swallow up death forever. The Lord GOD will wipe away the tears from every face and remove the disgrace of His people from the whole earth. For the LORD has spoken.","Rev 21:1":"Then I saw a new heaven and a new earth, for the first heaven and earth had passed away, and the sea was no more.","1 Cor 15:26":"The last enemy to be destroyed is death.","Isa 65:17":"For behold, I will create new heavens and a new earth. The former things will not be remembered, nor will they come to mind.","Isa 35:10":"So the redeemed of the LORD will return and enter Zion with singing, crowned with everlasting joy. Gladness and joy will overtake them, and sorrow and sighing will flee.","1 Cor 15:54":"When the perishable has been clothed with the imperishable and the mortal with immortality, then the saying that is written will come to pass: “Death has been swallowed up in victory.”","2 Pet 3:13":"But in keeping with God’s promise, we are looking forward to a new heaven and a new earth, where righteousness dwells.","Rev 20:14":"Then Death and Hades were thrown into the lake of fire. This is the second death—the lake of fire.","Rev 21:3":"And I heard a loud voice from the throne saying: “Behold, the dwelling place of God is with man, and He will dwell with them. They will be His people, and God Himself will be with them as their God.","Isa 60:20":"Your sun will no longer set, and your moon will not wane; for the LORD will be your everlasting light, and the days of your sorrow will cease.","Jer 31:13":"Then the maidens will rejoice with dancing, young men and old as well. I will turn their mourning into joy, and give them comfort and joy for their sorrow.","Isa 66:22":"“For just as the new heavens and the new earth, which I will make, will endure before Me,” declares the LORD, “so your descendants and your name will endure.","2 Cor 5:17":"Therefore if anyone is in Christ, he is a new creation. The old has passed away. Behold, the new has come!","Rom 8:21":"that the creation itself will be set free from its bondage to decay and brought into the glorious freedom of the children of God.","Rev 22:5":"There will be no more night in the city, and they will have no need for the light of a lamp or of the sun. For the Lord God will shine on them, and they will reign forever and ever.","Rev 22:3":"No longer will there be any curse. The throne of God and of the Lamb will be within the city, and His servants will worship Him.","Ezek 37:27":"My dwelling place will be with them; I will be their God, and they will be My people.","Rev 21:5":"And the One seated on the throne said, “Behold, I make all things new.” Then He said, “Write this down, for these words are faithful and true.”","Josh 1:9":"Have I not commanded you to be strong and courageous? Do not be afraid; do not be discouraged, for the LORD your God is with you wherever you go.”","Prov 3:5":"Trust in the LORD with all your heart, and lean not on your own understanding;","Eccl 3:1":"To everything there is a season, and a time for every purpose under heaven:","Ps 119:105":"Your word is a lamp to my feet and a light to my path.","Matt 28:19":"Therefore go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit,","Rom 8:28":"And we know that God works all things together for the good of those who love Him, who are called according to His purpose.","Phil 4:13":"I can do all things through Christ who gives me strength.","Isa 40:31":"But those who wait upon the LORD will renew their strength; they will mount up with wings like eagles; they will run and not grow weary, they will walk and not faint.","Jer 29:11":"For I know the plans I have for you, declares the LORD, plans to prosper you and not to harm you, to give you a future and a hope.","1 Cor 13:4":"Love is patient, love is kind. It does not envy, it does not boast, it is not proud.","Jas 1:5":"Now if any of you lacks wisdom, he should ask God, who gives generously to all without finding fault, and it will be given to him.","Dan 7:13":"In my vision in the night I continued to watch, and I saw One like the Son of Man coming with the clouds of heaven. He approached the Ancient of Days and was led into His presence.","Neh 8:10":"Then Nehemiah told them, “Go and eat what is rich, drink what is sweet, and send out portions to those who have nothing prepared, since today is holy to our Lord. Do not grieve, for the joy of the LORD is your strength.”","Col 3:23":"Whatever you do, work at it with your whole being, as for the Lord and not for men,","1 John 4:8":"Whoever does not love does not know God, because God is love.","Ps 19:7":"The Law of the LORD is perfect, reviving the soul; the testimony of the LORD is trustworthy, making wise the simple.","Rom 12:1":"Therefore I urge you, brothers, on account of God’s mercy, to offer your bodies as living sacrifices, holy and pleasing to God, which is your spiritual service of worship.","Mic 6:8":"He has shown you, O man, what is good. And what does the LORD require of you but to act justly, to love mercy, and to walk humbly with your God?"};
+  var VERSES = {};
+  var vKeys = Object.keys(RAW_VERSES);
+  for (var vi = 0; vi < vKeys.length; vi++) {
+    var vRef = vKeys[vi];
+    VERSES[vRef] = { ref: vRef, bookIdx: getBookIdx(vRef), text: RAW_VERSES[vRef] };
+  }
 
-  // Additional verified thematic pairs for procedural Endless Levels 9..300+
-  var ENDLESS_CLUSTERS = [
-    {
-      title: 'Eternal Word & Scripture Light',
-      themeColor: '#F59E0B',
-      nodes: [
-        { ref: 'Ps 19:7', bookIdx: 18, text: 'The law of the LORD is perfect, reviving the soul; the testimony of the LORD is trustworthy, making wise the simple.', linkInsight: 'Anchor Revelation: God’s written word revives the soul and gives wisdom.' },
-        { ref: 'Ps 119:105', bookIdx: 18, text: 'Your word is a lamp to my feet and a light to my path.', linkInsight: 'Ps 19:7 -> Ps 119:105: God’s trustworthy testimony illuminates every step.' },
-        { ref: 'Isa 40:8', bookIdx: 22, text: 'The grass withers and the flowers fall, but the word of our God stands forever.', linkInsight: 'Ps 119:105 -> Isa 40:8: That lamp never fades—God’s word outlasts all flesh.' },
-        { ref: 'Matt 24:35', bookIdx: 39, text: 'Heaven and earth will pass away, but My words will never pass away.', linkInsight: 'Isa 40:8 -> Matt 24:35: Jesus claims the same eternal permanence for His own words.' },
-        { ref: '2 Tim 3:16', bookIdx: 54, text: 'All Scripture is God-breathed and is useful for instruction, for conviction, for correction, and for training in righteousness,', linkInsight: 'Matt 24:35 -> 2 Tim 3:16: Because Scripture is God-breathed, it equips every believer.' },
-        { ref: '1 Pet 1:25', bookIdx: 59, text: '“but the word of the Lord stands forever.” And this is the word that was proclaimed to you.', linkInsight: '2 Tim 3:16 -> 1 Pet 1:25: Peter quotes Isaiah 40:8 directly—the living gospel preached to us.' }
-      ]
-    },
-    {
-      title: 'Kingdom & Son of Man Web',
-      themeColor: '#8B5CF6',
-      nodes: [
-        { ref: 'Dan 7:13', bookIdx: 26, text: 'In my vision in the night I continued to watch, and I saw One like the Son of Man coming with the clouds of heaven.', linkInsight: 'Anchor Vision: Daniel beholds the divine Son of Man approaching the Ancient of Days.' },
-        { ref: 'Dan 7:14', bookIdx: 26, text: 'And He was given dominion, glory, and kingship, that the people of every nation and language should serve Him.', linkInsight: 'Dan 7:13 -> Dan 7:14: Every nation and tongue is placed under His everlasting kingdom.' },
-        { ref: 'Mark 14:62', bookIdx: 40, text: '“I am,” said Jesus, “and you will see the Son of Man sitting at the right hand of Power and coming with the clouds of heaven.”', linkInsight: 'Dan 7:14 -> Mark 14:62: Before the Sanhedrin, Jesus identifies Himself as Daniel’s Son of Man.' },
-        { ref: 'Matt 28:18', bookIdx: 39, text: 'Then Jesus came to them and said, “All authority in heaven and on earth has been given to Me.”', linkInsight: 'Mark 14:62 -> Matt 28:18: Risen from the dead, the Son of Man receives cosmic authority.' },
-        { ref: 'Rev 1:7', bookIdx: 65, text: 'Behold, He is coming with the clouds, and every eye will see Him—even those who pierced Him.', linkInsight: 'Matt 28:18 -> Rev 1:7: John merges Daniel 7:13 and Zechariah 12:10 for His return.' },
-        { ref: 'Rev 11:15', bookIdx: 65, text: '“The kingdom of the world has become the kingdom of our Lord and of His Christ, and He will reign forever and ever.”', linkInsight: 'Rev 1:7 -> Rev 11:15: The seventh trumpet seals Daniel’s eternal reign.' }
-      ]
-    },
-    {
-      title: 'Living Water & Rock of Salvation',
-      themeColor: '#06B6D4',
-      nodes: [
-        { ref: 'Exod 17:6', bookIdx: 1, text: 'Behold, I will stand there before you by the rock at Horeb. And when you strike the rock, water will come out of it for the people to drink.', linkInsight: 'Anchor Rock: Struck in the wilderness, the rock pours out life-saving water.' },
-        { ref: 'Isa 12:3', bookIdx: 22, text: 'With joy you will draw water from the springs of salvation.', linkInsight: 'Exod 17:6 -> Isa 12:3: Isaiah turns wilderness water into an emblem of coming salvation.' },
-        { ref: 'John 4:14', bookIdx: 42, text: 'But whoever drinks the water I give him will never thirst. Indeed, the water I give him will become in him a fount of water springing up to eternal life.', linkInsight: 'Isa 12:3 -> John 4:14: Jesus offers living water that quenches spiritual thirst forever.' },
-        { ref: 'John 7:37', bookIdx: 42, text: 'On the last and greatest day of the feast, Jesus stood up and called out in a loud voice, “If anyone is thirsty, let him come to Me and drink.”', linkInsight: 'John 4:14 -> John 7:37: At Tabernacles, Jesus points the water-drawing ceremony to Himself.' },
-        { ref: '1 Cor 10:4', bookIdx: 45, text: 'and drank the same spiritual drink; for they drank from the spiritual rock that accompanied them, and that rock was Christ.', linkInsight: 'John 7:37 -> 1 Cor 10:4: Paul explicitly reveals that the wilderness Rock was Christ!' },
-        { ref: 'Rev 22:17', bookIdx: 65, text: 'The Spirit and the bride say, “Come!” Let the one who hears say, “Come!” And let the one who is thirsty come, and the one who desires the water of life drink freely.', linkInsight: '1 Cor 10:4 -> Rev 22:17: Scripture closes with the free invitation to drink the water of life.' }
-      ]
-    },
-    {
-      title: 'Grace, Mercy & Unshakeable Love',
-      themeColor: '#EC4899',
-      nodes: [
-        { ref: 'Exod 34:6', bookIdx: 1, text: 'And the LORD passed in front of Moses, calling out: “The LORD, the LORD God, compassionate and gracious, slow to anger, abounding in loving devotion and faithfulness,”', linkInsight: 'Anchor Name: God reveals His own character at Sinai—compassionate, gracious, steadfast in love.' },
-        { ref: 'Ps 103:8', bookIdx: 18, text: 'The LORD is compassionate and gracious, slow to anger, abounding in loving devotion.', linkInsight: 'Exod 34:6 -> Ps 103:8: David echoes Sinai’s creed word-for-word in worship.' },
-        { ref: 'Lam 3:22', bookIdx: 24, text: 'Because of the loving devotion of the LORD we are not consumed, for His mercies never fail.', linkInsight: 'Ps 103:8 -> Lam 3:22: Even amid Jerusalem’s ruins, God’s mercies are new every morning.' },
-        { ref: 'Rom 5:8', bookIdx: 44, text: 'But God proves His love for us in this: While we were still sinners, Christ died for us.', linkInsight: 'Lam 3:22 -> Rom 5:8: The cross is the ultimate proof of God’s steadfast covenant love.' },
-        { ref: 'Eph 2:4', bookIdx: 48, text: 'But because of His great love for us, God, who is rich in mercy,', linkInsight: 'Rom 5:8 -> Eph 2:4: Rich in mercy, God makes us alive together with Christ.' },
-        { ref: 'Rom 8:38', bookIdx: 44, text: 'For I am convinced that neither death nor life, neither angels nor principalities, neither the present nor the future, nor any powers,', linkInsight: 'Eph 2:4 -> Rom 8:38: Nothing in all creation can sever us from God’s love in Christ!' }
-      ]
-    }
-  ];
+  var RAW_STAGES = [{"id":"christmas-incarnation","stageNum":1,"pack":"christmas","title":"Christmas & Incarnation Web","themeColor":"#F59E0B","summary":"From Isaiah’s Immanuel sign to Bethlehem, the Word made flesh, and God with us forever.","rootRef":"Isa 7:14","nodes":[["n0","Isa 7:14",1,null,"landmark","Root Sign: Isaiah foretells a virgin-born Son named Immanuel—\"God with us.\""],["n1","Matt 1:23",2,"n0","house","Isa 7:14 -> Matt 1:23: Matthew quotes Isaiah directly as Jesus is conceived by the Holy Spirit."],["n2","Isa 9:6",2,"n0","shop","Isa 7:14 -> Isa 9:6: The virgin’s Son is unveiled as Mighty God and Prince of Peace."],["n3","Luke 1:35",2,"n0","car","Isa 7:14 -> Luke 1:35: Gabriel explains how the virgin conceives—by the power of the Most High."],["n1x1","Mic 5:2",2,"n0","brownstone","Isa 7:14 -> Mic 5:2: Immanuel’s birthplace is pinpointed—Bethlehem Ephrathah, for an eternal Ruler.",1],["n1x2","Gal 4:4",2,"n0","taxi","Isa 7:14 -> Gal 4:4: In the fullness of time, God sent His Son, born of a woman.",1],["n4","John 1:14",3,"n1","brownstone","Matt 1:23 -> John 1:14: \"God with us\" means the eternal Word became flesh and tabernacled among us."],["n5","Ps 46:7",3,"n1","van","Matt 1:23 -> Ps 46:7: Echoes the ancient refrain—the LORD of Hosts is with us as our fortress."],["n6","Luke 2:11",3,"n2","skyscraper","Isa 9:6 -> Luke 2:11: Angels announce the promised Child’s birth—Savior, Christ the Lord."],["n7","Mic 5:2",3,"n2","house","Isa 9:6 -> Mic 5:2: The everlasting Ruler comes from humble Bethlehem."],["n8","Matt 1:20",3,"n3","car","Luke 1:35 -> Matt 1:20: Joseph is reassured in a dream that the Child is from the Holy Spirit."],["n9","Rom 1:3",3,"n3","brownstone","Luke 1:35 -> Rom 1:3: True God and true Man—descended from David according to the flesh."],["n10","1 Tim 3:16",4,"n4","skyscraper","John 1:14 -> 1 Tim 3:16: Early church hymn—He appeared in the flesh and was taken up in glory."],["n11","1 John 4:9",4,"n4","shop","John 1:14 -> 1 John 4:9: God manifested His love by sending His one and only Son into the world."],["n12","Matt 28:20",4,"n5","taxi","Ps 46:7 -> Matt 28:20: Immanuel’s promise continues—Jesus is with us to the end of the age."],["n13","Titus 3:4",4,"n6","house","Luke 2:11 -> Titus 3:4: The kindness and love of God our Savior appeared in Christ."],["n14","Luke 2:14",4,"n6","van","Luke 2:11 -> Luke 2:14: Heaven’s choir seals the birth announcement with glory and peace."],["n15","Matt 2:6",4,"n7","brownstone","Mic 5:2 -> Matt 2:6: Bethlehem is confirmed as the Shepherd-Ruler’s birthplace."],["n16","Gal 4:4",4,"n8","car","Matt 1:20 -> Gal 4:4: Born of a woman at God’s appointed hour to redeem us."],["n17","2 Sam 7:12",4,"n9","skyscraper","Rom 1:3 -> 2 Sam 7:12: Fulfills the covenant pledge to raise up David’s royal Offspring."],["n18","Heb 2:14",4,"n9","shop","Rom 1:3 -> Heb 2:14: He shared our flesh and blood to break the power of death."]]},{"id":"eternal-word-creation","stageNum":2,"pack":"systematic","title":"Eternal Word & Creation","themeColor":"#38BDF8","summary":"John 1:1 reaches back before Genesis 1, anchoring cosmic creation and sustenance in the eternal Word.","rootRef":"John 1:1","nodes":[["n0","John 1:1",1,null,"landmark","Root Logos: Before creation began, the eternal Word was already with God and was God."],["n1","Gen 1:1",2,"n0","brownstone","John 1:1 -> Gen 1:1: John intentionally echoes Genesis’ opening phrase to reveal the Creator."],["n2","Col 1:16",2,"n0","car","John 1:1 -> Col 1:16: Every visible and invisible realm was created through Christ and for Him."],["n3","Rev 19:13",2,"n0","shop","John 1:1 -> Rev 19:13: The conquering King of Revelation bears the exact title: The Word of God."],["n1x1","John 17:5",2,"n0","house","John 1:1 -> John 17:5: Jesus speaks of the glory He shared with the Father before the world existed.",1],["n1x2","1 John 1:1",2,"n0","taxi","John 1:1 -> 1 John 1:1: The Word from the beginning was heard, seen, and touched by the apostles.",1],["n4","Ps 33:6",3,"n1","skyscraper","Gen 1:1 -> Ps 33:6: Creation came forth by the Word and Breath (Spirit) of the LORD."],["n5","Heb 11:3",3,"n1","house","Gen 1:1 -> Heb 11:3: Faith discerns that the universe was framed by God’s spoken command."],["n6","Heb 1:2",3,"n2","van","Col 1:16 -> Heb 1:2: The Son is both the Maker of the universe and the Heir of all things."],["n7","Col 1:17",3,"n2","brownstone","Col 1:16 -> Col 1:17: Prior to all created matter, in Him all things hold together."],["n8","1 John 1:1",3,"n3","car","Rev 19:13 -> 1 John 1:1: John testifies that the eternal Word of life entered tangible history."],["n9","Rev 22:13",3,"n3","skyscraper","Rev 19:13 -> Rev 22:13: The Word is Alpha and Omega, the Beginning and the End."],["n10","Gen 1:3",4,"n4","house","Ps 33:6 -> Gen 1:3: God speaks light into the primordial darkness."],["n11","2 Pet 3:5",4,"n4","taxi","Ps 33:6 -> 2 Pet 3:5: By the word of God the heavens existed long ago."],["n12","Rev 4:11",4,"n5","shop","Heb 11:3 -> Rev 4:11: Heaven’s elders praise the Creator—by His will all things exist."],["n13","John 1:3",4,"n6","brownstone","Heb 1:2 -> John 1:3: Apart from the Word not one created thing came into being."],["n14","1 Cor 8:6",4,"n6","car","Heb 1:2 -> 1 Cor 8:6: One God the Father and one Lord Jesus Christ, through whom all things exist."],["n15","Heb 1:3",4,"n7","skyscraper","Col 1:17 -> Heb 1:3: The radiance of God’s glory sustains the cosmos by His powerful word."],["n16","Prov 8:22",4,"n7","van","Col 1:17 -> Prov 8:22: Personified Wisdom stands before God’s works of old."],["n17","John 1:4",4,"n8","shop","1 John 1:1 -> John 1:4: In the Word was uncreated life, shining as the light of humanity."],["n18","Rev 1:8",4,"n9","taxi","Rev 22:13 -> Rev 1:8: The Alpha and Omega is the Almighty—who is, was, and is to come."]]},{"id":"suffering-servant-atonement","stageNum":3,"pack":"redemption","title":"Suffering Servant & Atonement","themeColor":"#EF4444","summary":"Isaiah 53’s pierced Servant unites Moriah’s ram, Passover’s blood, and Calvary’s substitutionary cross.","rootRef":"Isa 53:5","nodes":[["n0","Isa 53:5",1,null,"landmark","Root Atonement: Pierced for our transgressions, the Servant wins our peace and healing."],["n1","1 Pet 2:24",2,"n0","brownstone","Isa 53:5 -> 1 Pet 2:24: Peter quotes Isaiah verbatim—\"By His stripes you are healed.\""],["n2","2 Cor 5:21",2,"n0","house","Isa 53:5 -> 2 Cor 5:21: The Great Exchange—the sinless Christ bears our sin for our righteousness."],["n3","John 1:29",2,"n0","taxi","Isa 53:5 -> John 1:29: John the Baptist points to Jesus as the Lamb taking away the world’s sin."],["n1x1","1 Pet 3:18",2,"n0","car","Isa 53:5 -> 1 Pet 3:18: The righteous suffered once for all for the unrighteous to bring us to God.",1],["n1x2","Rom 5:8",2,"n0","shop","Isa 53:5 -> Rom 5:8: God demonstrates His love—while we were still sinners, Christ died for us.",1],["n4","Isa 53:4",3,"n1","skyscraper","1 Pet 2:24 -> Isa 53:4: He bore our griefs and carried our sorrows on the cross."],["n5","Matt 8:17",3,"n1","van","1 Pet 2:24 -> Matt 8:17: Matthew sees Jesus’ healing ministry fulfilling Isaiah 53:4."],["n6","1 Pet 3:18",3,"n2","brownstone","2 Cor 5:21 -> 1 Pet 3:18: Once-for-all substitution—the Righteous One dies for the unrighteous."],["n7","Gal 3:13",3,"n2","car","2 Cor 5:21 -> Gal 3:13: Christ redeemed us from the curse of the law by becoming a curse for us."],["n8","Exod 12:13",3,"n3","house","John 1:29 -> Exod 12:13: Passover’s lamb blood shields covenant homes from judgment."],["n9","Gen 22:8",3,"n3","skyscraper","John 1:29 -> Gen 22:8: On Mount Moriah, Abraham trusts God Himself to provide the lamb."],["n10","Isa 53:6",4,"n4","shop","Isa 53:4 -> Isa 53:6: Like straying sheep, our iniquity is laid completely on Him."],["n11","Heb 9:28",4,"n5","taxi","Matt 8:17 -> Heb 9:28: Offered once to bear the sins of many, He will return with salvation."],["n12","Rom 5:8",4,"n6","house","1 Pet 3:18 -> Rom 5:8: Christ’s atoning death proves God’s love while we were still sinners."],["n13","Matt 20:28",4,"n6","brownstone","1 Pet 3:18 -> Matt 20:28: The Son of Man came to give His life as a ransom for many."],["n14","Deut 21:23",4,"n7","van","Gal 3:13 -> Deut 21:23: Torah background—anyone hung on a tree stands under curse."],["n15","1 Cor 5:7",4,"n8","car","Exod 12:13 -> 1 Cor 5:7: Paul declares plainly—Christ, our Passover lamb, has been sacrificed."],["n16","1 John 1:7",4,"n8","skyscraper","Exod 12:13 -> 1 John 1:7: The blood of Jesus cleanses us from every sin."],["n17","Ps 22:16",4,"n9","shop","Gen 22:8 -> Ps 22:16: David foresees the Messiah’s hands and feet pierced."],["n18","Rev 5:9",4,"n9","taxi","Gen 22:8 -> Rev 5:9: Heaven worships the slain Lamb who ransomed people from every tribe."]]},{"id":"seed-of-the-promise","stageNum":4,"pack":"redemption","title":"Seed of the Promise","themeColor":"#A855F7","summary":"From Eden’s Protoevangelium to Abraham’s Seed and David’s throne—Christ crushes the serpent forever.","rootRef":"Gen 3:15","nodes":[["n0","Gen 3:15",1,null,"landmark","Root Promise: God vows that the woman’s Seed will crush the serpent’s head."],["n1","Rom 16:20",2,"n0","car","Gen 3:15 -> Rom 16:20: Paul promises the God of peace will soon crush Satan under your feet."],["n2","1 John 3:8",2,"n0","house","Gen 3:15 -> 1 John 3:8: The Son of God appeared specifically to destroy the devil’s works."],["n3","Gal 4:4",2,"n0","shop","Gen 3:15 -> Gal 4:4: Born of a woman in the fullness of time—the promised Seed arrives."],["n1x1","Heb 2:14",2,"n0","brownstone","Gen 3:15 -> Heb 2:14: Through His death He destroys him who holds the power of death.",1],["n1x2","Rev 12:17",2,"n0","taxi","Gen 3:15 -> Rev 12:17: The dragon wages final war against the woman’s offspring.",1],["n4","Luke 10:19",3,"n1","brownstone","Rom 16:20 -> Luke 10:19: Jesus gives authority to trample serpents and every power of the enemy."],["n5","Ps 91:13",3,"n1","van","Rom 16:20 -> Ps 91:13: Treading underfoot the fierce lion and venomous serpent."],["n6","Heb 2:14",3,"n2","skyscraper","1 John 3:8 -> Heb 2:14: Taking flesh and blood, Christ disarms the devil through death."],["n7","Col 2:15",3,"n2","house","1 John 3:8 -> Col 2:15: At the cross He disarmed rulers and triumphed over them."],["n8","Gen 12:3",3,"n3","car","Gal 4:4 -> Gen 12:3: The Seed’s blessing expands through Abraham to all families of earth."],["n9","2 Sam 7:16",3,"n3","brownstone","Gal 4:4 -> 2 Sam 7:16: The royal Seed secures David’s everlasting house and throne."],["n10","Rev 12:9",4,"n4","taxi","Luke 10:19 -> Rev 12:9: The ancient serpent, the devil, is hurled down from heaven."],["n11","Rev 20:10",4,"n5","shop","Ps 91:13 -> Rev 20:10: Final defeat—the deceiver is cast into the lake of fire forever."],["n12","2 Tim 1:10",4,"n6","house","Heb 2:14 -> 2 Tim 1:10: Christ Jesus abolished death and brought immortality to light."],["n13","John 12:31",4,"n7","van","Col 2:15 -> John 12:31: Approaching Calvary, Jesus declares the ruler of this world driven out."],["n14","Gal 3:16",4,"n8","skyscraper","Gen 12:3 -> Gal 3:16: Paul notes the singular \"seed\" spoken to Abraham is Christ."],["n15","Gen 22:18",4,"n8","car","Gen 12:3 -> Gen 22:18: Through Abraham’s offspring all nations on earth are blessed."],["n16","Gen 49:10",4,"n9","brownstone","2 Sam 7:16 -> Gen 49:10: Judah’s royal scepter endures until the nations obey Him."],["n17","Luke 1:32",4,"n9","shop","2 Sam 7:16 -> Luke 1:32: Gabriel promises Jesus the throne of His father David."],["n18","Rev 22:16",4,"n9","taxi","2 Sam 7:16 -> Rev 22:16: Jesus declares Himself the Root and Offspring of David."]]},{"id":"good-shepherd-care","stageNum":5,"pack":"christmas","title":"Good Shepherd & Care","themeColor":"#14B8A6","summary":"Psalm 23’s Shepherd seeks the lost, lays down His life for the sheep, and leads us beside living springs.","rootRef":"Ps 23:1","nodes":[["n0","Ps 23:1",1,null,"landmark","Root Care: David confesses Yahweh as his personal Shepherd—leaving nothing lacking."],["n1","John 10:11",2,"n0","house","Ps 23:1 -> John 10:11: Jesus steps forward as the Good Shepherd laying down His life."],["n2","Isa 40:11",2,"n0","brownstone","Ps 23:1 -> Isa 40:11: The LORD tenderly gathers the lambs in His arms close to His heart."],["n3","Phil 4:19",2,"n0","taxi","Ps 23:1 -> Phil 4:19: Because the Lord shepherds us, God supplies every need in Christ."],["n1x1","Ezek 34:11",2,"n0","shop","Ps 23:1 -> Ezek 34:11: God Himself vows to search for His scattered flock and seek them out.",1],["n1x2","Rev 7:17",2,"n0","car","Ps 23:1 -> Rev 7:17: In glory, the Lamb on the throne shepherds us to springs of living water.",1],["n4","John 10:27",3,"n1","car","John 10:11 -> John 10:27: The Shepherd’s own sheep hear His voice, are known, and follow."],["n5","Heb 13:20",3,"n1","skyscraper","John 10:11 -> Heb 13:20: Brought back from death by covenant blood, Jesus is the Great Shepherd."],["n6","Ezek 34:11",3,"n2","van","Isa 40:11 -> Ezek 34:11: God Himself promises to seek and rescue His scattered sheep."],["n7","1 Pet 5:4",3,"n2","house","Isa 40:11 -> 1 Pet 5:4: Faithful elders await the Chief Shepherd’s unfading crown of glory."],["n8","Ps 23:4",3,"n3","brownstone","Phil 4:19 -> Ps 23:4: Even in death’s dark valley, His rod and staff comfort us."],["n9","Matt 6:33",3,"n3","car","Phil 4:19 -> Matt 6:33: Seek first His kingdom, and every daily need is provided."],["n10","John 10:14",4,"n4","shop","John 10:27 -> John 10:14: Intimate mutual knowledge binds Shepherd and sheep together."],["n11","1 Pet 2:25",4,"n4","taxi","John 10:27 -> 1 Pet 2:25: Once straying, we have returned to the Shepherd of our souls."],["n12","John 10:16",4,"n5","house","Heb 13:20 -> John 10:16: Gentiles and Israel united into one flock under one Shepherd."],["n13","Luke 19:10",4,"n6","skyscraper","Ezek 34:11 -> Luke 19:10: Jesus fulfills Ezekiel—He came to seek and to save the lost."],["n14","Ps 80:1",4,"n6","brownstone","Ezek 34:11 -> Ps 80:1: Israel’s prayer to the Shepherd enthroned between the cherubim."],["n15","Rev 7:17",4,"n7","van","1 Pet 5:4 -> Rev 7:17: The slain Lamb shepherds the redeemed forever."],["n16","Ps 23:6",4,"n8","car","Ps 23:4 -> Ps 23:6: Goodness and loving devotion pursue us all our days."],["n17","Heb 13:5",4,"n8","shop","Ps 23:4 -> Heb 13:5: His presence never fails—\"Never will I leave you or forsake you.\""],["n18","Ps 34:9",4,"n9","taxi","Matt 6:33 -> Ps 34:9: Those who fear the LORD lack no good thing."]]},{"id":"resurrection-and-life","stageNum":6,"pack":"redemption","title":"Resurrection & Life","themeColor":"#F97316","summary":"Jesus’ declaration outside Lazarus’ tomb links Job’s living Redeemer, Psalm 16, and our promised resurrection.","rootRef":"John 11:25","nodes":[["n0","John 11:25",1,null,"landmark","Root Life: Outside Bethany’s tomb, Jesus declares Himself the Resurrection and the Life."],["n1","1 Thess 4:14",2,"n0","car","John 11:25 -> 1 Thess 4:14: Because Jesus died and rose, God will bring sleeping believers with Him."],["n2","1 Cor 15:20",2,"n0","brownstone","John 11:25 -> 1 Cor 15:20: Christ’s resurrection is the firstfruits guaranteeing the harvest."],["n3","John 5:21",2,"n0","house","John 11:25 -> John 5:21: Just as the Father raises the dead, the Son imparts life to whom He wills."],["n1x1","Job 19:25",2,"n0","shop","John 11:25 -> Job 19:25: Job’s ancient faith—\"I know that my Redeemer lives!\"",1],["n1x2","1 John 5:11",2,"n0","taxi","John 11:25 -> 1 John 5:11: Eternal life is not merely a gift—this life is in His Son.",1],["n4","Rom 8:11",3,"n1","skyscraper","1 Thess 4:14 -> Rom 8:11: The indwelling Spirit who raised Jesus will quicken our mortal bodies."],["n5","Isa 26:19",3,"n1","van","1 Thess 4:14 -> Isa 26:19: Isaiah’s resurrection song—your dead will live and rise from the dust."],["n6","Matt 28:6",3,"n2","house","1 Cor 15:20 -> Matt 28:6: The empty tomb confirms it—He is risen, just as He said!"],["n7","1 Cor 15:55",3,"n2","car","1 Cor 15:20 -> 1 Cor 15:55: Risen firstfruits provoke Paul’s taunt—where is death’s sting?"],["n8","John 3:36",3,"n3","brownstone","John 5:21 -> John 3:36: Present possession—whoever believes in the Son has eternal life."],["n9","Job 19:25",3,"n3","skyscraper","John 5:21 -> Job 19:25: Even in affliction, Job beholds his living Redeemer."],["n10","2 Cor 4:14",4,"n4","taxi","Rom 8:11 -> 2 Cor 4:14: The One who raised the Lord Jesus will raise us also with Jesus."],["n11","Rom 6:4",4,"n4","shop","Rom 8:11 -> Rom 6:4: Resurrection power already enables us to walk in newness of life."],["n12","1 Thess 4:16",4,"n5","house","Isa 26:19 -> 1 Thess 4:16: At the trumpet call, the dead in Christ rise first."],["n13","Ps 16:10",4,"n6","brownstone","Matt 28:6 -> Ps 16:10: David prophesied God would not let His Holy One see decay."],["n14","Acts 2:27",4,"n6","van","Matt 28:6 -> Acts 2:27: Peter preaches Psalm 16 at Pentecost as proof of Jesus’ rising."],["n15","Hos 13:14",4,"n7","car","1 Cor 15:55 -> Hos 13:14: Old Testament source of Paul’s taunt—ransomed from Sheol."],["n16","Rev 1:18",4,"n7","skyscraper","1 Cor 15:55 -> Rev 1:18: The Living One holds the keys of Death and Hades forever."],["n17","1 John 5:11",4,"n8","shop","John 3:36 -> 1 John 5:11: Eternal life resides personally in God’s Son."],["n18","1 Pet 1:3",4,"n9","taxi","Job 19:25 -> 1 Pet 1:3: Born again to a living hope through Jesus’ resurrection."]]},{"id":"faith-and-righteousness","stageNum":7,"pack":"systematic","title":"Faith & Righteousness","themeColor":"#EAB308","summary":"Habakkuk 2:4 anchors Paul and Hebrews—linking Abram’s faith to justification by grace alone.","rootRef":"Hab 2:4","nodes":[["n0","Hab 2:4",1,null,"landmark","Root Reformation Text: Against human pride, Habakkuk proclaims—the righteous live by faith."],["n1","Rom 1:17",2,"n0","shop","Hab 2:4 -> Rom 1:17: Paul launches Romans’ gospel thesis quoting Habakkuk 2:4."],["n2","Gal 3:11",2,"n0","house","Hab 2:4 -> Gal 3:11: Paul cites Habakkuk to prove the law cannot justify—only faith."],["n3","Heb 10:38",2,"n0","car","Hab 2:4 -> Heb 10:38: Hebrews rallies enduring believers with Habakkuk’s call not to shrink back."],["n1x1","Gen 15:6",2,"n0","brownstone","Hab 2:4 -> Gen 15:6: Centuries earlier, Abram believed God and it was credited as righteousness.",1],["n1x2","Eph 2:8",2,"n0","taxi","Hab 2:4 -> Eph 2:8: Salvation is by grace through faith—not from ourselves, but God’s gift.",1],["n4","Rom 3:28",3,"n1","brownstone","Rom 1:17 -> Rom 3:28: Summarizes Romans 1–3—justified by faith apart from works of the law."],["n5","Rom 4:3",3,"n1","skyscraper","Rom 1:17 -> Rom 4:3: Paul anchors justification in Abraham’s faith from Genesis 15:6."],["n6","Gal 2:16",3,"n2","van","Gal 3:11 -> Gal 2:16: Justified by faith in Christ, never by works of the law."],["n7","Eph 2:8",3,"n2","car","Gal 3:11 -> Eph 2:8: Grace is the source, faith is the channel—leaving zero room for boasting."],["n8","Heb 11:1",3,"n3","house","Heb 10:38 -> Heb 11:1: Immediately defines the persevering faith of Habakkuk 2:4."],["n9","Heb 11:6",3,"n3","brownstone","Heb 10:38 -> Heb 11:6: Without faith it is impossible to please God."],["n10","Rom 5:1",4,"n4","taxi","Rom 3:28 -> Rom 5:1: Justified by faith, believers immediately enjoy peace with God."],["n11","Phil 3:9",4,"n4","shop","Rom 3:28 -> Phil 3:9: Not a self-made righteousness from law, but God’s gift through faith."],["n12","Gen 15:6",4,"n5","house","Rom 4:3 -> Gen 15:6: The original Torah declaration—faith credited as righteousness."],["n13","Jas 2:23",4,"n5","skyscraper","Rom 4:3 -> Jas 2:23: Living faith fulfills Scripture and names Abraham God’s friend."],["n14","Rom 3:22",4,"n6","car","Gal 2:16 -> Rom 3:22: God’s righteousness comes through faith in Jesus Christ to all who believe."],["n15","Rom 10:17",4,"n7","van","Eph 2:8 -> Rom 10:17: Saving faith is ignited by hearing the word of Christ."],["n16","2 Cor 5:7",4,"n8","brownstone","Heb 11:1 -> 2 Cor 5:7: Confidence in the unseen—we walk by faith, not by sight."],["n17","Heb 11:8",4,"n8","shop","Heb 11:1 -> Heb 11:8: By faith Abraham stepped out without knowing where he was going."],["n18","1 John 5:4",4,"n9","taxi","Heb 11:6 -> 1 John 5:4: Faith born of God overcomes the world."]]},{"id":"throne-new-creation","stageNum":8,"pack":"christmas","title":"Throne & New Creation","themeColor":"#10B981","summary":"Revelation 21:4 brings Isaiah’s promises, the destruction of death, and God dwelling with His people to perfection.","rootRef":"Rev 21:4","nodes":[["n0","Rev 21:4",1,null,"landmark","Root Consummation: God wipes away every tear—death, mourning, and pain are no more."],["n1","Isa 25:8",2,"n0","brownstone","Rev 21:4 -> Isa 25:8: John echoes Isaiah’s prophecy—the Lord swallows up death forever."],["n2","Rev 21:1",2,"n0","taxi","Rev 21:4 -> Rev 21:1: Former things pass away as a new heaven and new earth appear."],["n3","1 Cor 15:26",2,"n0","house","Rev 21:4 -> 1 Cor 15:26: Death—the final enemy—is completely destroyed."],["n1x1","Isa 65:17",2,"n0","shop","Rev 21:4 -> Isa 65:17: Isaiah foresees the new heavens and new earth where former troubles fade.",1],["n1x2","Isa 35:10",2,"n0","car","Rev 21:4 -> Isa 35:10: Everlasting joy crowns the redeemed as sorrow and sighing flee.",1],["n4","1 Cor 15:54",3,"n1","skyscraper","Isa 25:8 -> 1 Cor 15:54: Paul quotes Isaiah 25:8—\"Death has been swallowed up in victory.\""],["n5","Isa 35:10",3,"n1","house","Isa 25:8 -> Isa 35:10: Sorrow and sighing flee forever before everlasting joy."],["n6","Isa 65:17",3,"n2","van","Rev 21:1 -> Isa 65:17: Isaiah first announced God’s creation of new heavens and a new earth."],["n7","2 Pet 3:13",3,"n2","car","Rev 21:1 -> 2 Pet 3:13: Believers eagerly await the new earth where righteousness dwells."],["n8","Rev 20:14",3,"n3","brownstone","1 Cor 15:26 -> Rev 20:14: Death and Hades themselves are cast into the lake of fire."],["n9","Rev 21:3",3,"n3","skyscraper","1 Cor 15:26 -> Rev 21:3: God’s dwelling is now directly with humanity forever."],["n10","Isa 60:20",4,"n4","shop","1 Cor 15:54 -> Isa 60:20: The LORD becomes our everlasting light, ending all days of sorrow."],["n11","Jer 31:13",4,"n5","taxi","Isa 35:10 -> Jer 31:13: God promises to turn every mourning into dancing and comfort."],["n12","Isa 66:22",4,"n6","house","Isa 65:17 -> Isa 66:22: The new heavens and new earth endure unshakably before God."],["n13","2 Cor 5:17",4,"n6","brownstone","Isa 65:17 -> 2 Cor 5:17: Anyone in Christ is already a preview of that new creation."],["n14","Rom 8:21",4,"n7","car","2 Pet 3:13 -> Rom 8:21: Creation itself is liberated from bondage to decay."],["n15","Rev 22:5",4,"n7","van","2 Pet 3:13 -> Rev 22:5: No more night or lamp—the Lord God Himself shines on them."],["n16","Rev 22:3",4,"n8","skyscraper","Rev 20:14 -> Rev 22:3: Eden restored—no longer will there be any curse."],["n17","Ezek 37:27",4,"n9","shop","Rev 21:3 -> Ezek 37:27: Fulfills Ezekiel’s covenant—God’s dwelling with His people."],["n18","Rev 21:5",4,"n9","taxi","Rev 21:3 -> Rev 21:5: From the throne comes the royal decree: \"Behold, I make all things new!\""]]}];
+  var STAGES = RAW_STAGES.map(function (st) {
+    return {
+      id: st.id,
+      stageNum: st.stageNum,
+      pack: st.pack,
+      title: st.title,
+      themeColor: st.themeColor,
+      summary: st.summary,
+      rootRef: st.rootRef,
+      nodes: st.nodes.map(function (t) {
+        var nd = {
+          id: t[0],
+          ref: t[1],
+          tier: t[2],
+          parentId: t[3],
+          propKind: t[4],
+          linkInsight: t[5]
+        };
+        if (t[6]) nd.only1x = true;
+        return nd;
+      })
+    };
+  });
+
+  var RAW_DECOYS = [["Josh 1:9","Josh 1:9 promises courage entering Canaan—follow the glowing thread for this tree’s exact cross-reference!"],["Prov 3:5","Prov 3:5 teaches trusting the LORD with all your heart, though it sits on a neighboring branch."],["Eccl 3:1","Eccl 3:1 speaks of appointed seasons—check your Insight Pill or Sense glow for the active link."],["Ps 119:105","Ps 119:105 celebrates Scripture as a lamp, rather than this web’s active cross-reference."],["Matt 28:19","Matt 28:19 is the Great Commission—powerful truth, yet not the target chord here!"],["Rom 8:28","Rom 8:28 affirms God’s providence—check the dotted guide thread from your connected parent!"],["Phil 4:13","Phil 4:13 shares Paul’s secret of strength in Christ—tap Sense if you need a clue."],["Isa 40:31","Isa 40:31 promises renewed eagle wings—different chapter thread from this target."],["Jer 29:11","Jer 29:11 speaks hope to exiles in Babylon—look for the verse linked directly to your current parent."],["1 Cor 13:4","1 Cor 13:4 defines patient agape love—a separate theological branch."],["Jas 1:5","Jas 1:5 invites prayer for wisdom—great verse, but not the active cross-reference."],["Dan 7:13","Dan 7:13 reveals the Son of Man on the clouds—outside this specific stage’s web."],["Neh 8:10","Neh 8:10 celebrates covenant joy—check the dotted guide line to spot true unlocked nodes."],["Col 3:23","Col 3:23 encourages wholehearted work for the Lord—watch out for decoy buildings!"],["1 John 4:8","1 John 4:8 declares that God is love—distinct from this tree’s next citation."],["Ps 19:7","Ps 19:7 praises the perfection of God’s law—not the target cross-reference in this tree."],["Rom 12:1","Rom 12:1 calls for living sacrifices—look for an unlocked glowing building or car on the active tree."],["Mic 6:8","Mic 6:8 calls us to act justly and love mercy—outside this stage’s cross-reference web."]];
+  var DECOY_POOL = RAW_DECOYS.map(function (d) {
+    var v = VERSES[d[0]];
+    return {
+      ref: v.ref,
+      bookIdx: v.bookIdx,
+      text: v.text,
+      decoyHint: d[1]
+    };
+  });
+
+  var TIER2_PROPS = ['house', 'car', 'shop', 'brownstone', 'taxi'];
+  var TIER3_PROPS = ['skyscraper', 'brownstone', 'house', 'van', 'car'];
+  var TIER4_PROPS = ['skyscraper', 'shop', 'taxi', 'house', 'brownstone', 'van', 'car'];
+  var DECOY_PROPS = ['house', 'brownstone', 'shop', 'car', 'taxi', 'van', 'skyscraper'];
 
   function mulberry32(seed) {
     var a = seed >>> 0;
@@ -610,446 +79,157 @@
     };
   }
 
-  function buildEndlessChain(levelNum) {
-    var lvl = Math.max(9, Math.floor(Number(levelNum) || 9));
-    var rng = mulberry32(lvl * 2654435761);
-    var combined = CORE_CHAINS.concat(ENDLESS_CLUSTERS);
-    var baseIdx = (lvl - 9) % combined.length;
-    var base = combined[baseIdx];
-    var cycle = Math.floor((lvl - 9) / combined.length) + 1;
+  function normalizeDepth(modeDepth) {
+    var d = Number(modeDepth);
+    if (d === 3 || d === 4) return d;
+    return 1;
+  }
 
-    // Pick 6 to 8 connected nodes preserving canonical progression order
-    var sourceNodes = base.nodes.slice();
-    if (lvl % 3 === 0 && sourceNodes.length > 6) {
-      // Subtle variation: skip an interior node and tighten insight or add an extra end link
-      var dropIdx = 1 + Math.floor(rng() * (sourceNodes.length - 2));
-      sourceNodes.splice(dropIdx, 1);
+  function buildStageGraph(stageNum, modeDepth) {
+    var sNum = Math.max(1, Math.floor(Number(stageNum) || 1));
+    var depth = normalizeDepth(modeDepth);
+    var isEndless = sNum > STAGES.length;
+    var baseIdx = (sNum - 1) % STAGES.length;
+    var base = STAGES[baseIdx];
+    var cycle = Math.floor((sNum - 1) / STAGES.length) + 1;
+    var rng = mulberry32(sNum * 2654435761);
+
+    var rawNodes = base.nodes.filter(function (nd) {
+      if (depth === 1) return nd.tier === 1 || nd.tier === 2;
+      if (depth === 3) return !nd.only1x && nd.tier <= 3;
+      return !nd.only1x;
+    });
+
+    var branchOrder = ['n1', 'n2', 'n3'];
+    if (isEndless) {
+      for (var bi2 = branchOrder.length - 1; bi2 > 0; bi2--) {
+        var bj = Math.floor(rng() * (bi2 + 1));
+        var tmp = branchOrder[bi2];
+        branchOrder[bi2] = branchOrder[bj];
+        branchOrder[bj] = tmp;
+      }
+      if (depth === 1 && sNum % 2 === 0 && rawNodes.length > 5) {
+        rawNodes = rawNodes.slice(0, 5);
+      }
     }
 
+    var rawById = {};
+    for (var i = 0; i < rawNodes.length; i++) {
+      rawById[rawNodes[i].id] = rawNodes[i];
+    }
+
+    function rootBranchIndex(nd) {
+      var cur = nd;
+      while (cur && cur.tier > 2 && cur.parentId && rawById[cur.parentId]) {
+        cur = rawById[cur.parentId];
+      }
+      if (!cur || cur.tier === 1) return -1;
+      var pos = branchOrder.indexOf(cur.id);
+      return pos !== -1 ? pos : 9;
+    }
+
+    rawNodes = rawNodes.slice().sort(function (a, b) {
+      if (a.tier !== b.tier) return a.tier - b.tier;
+      var ba = rootBranchIndex(a);
+      var bb = rootBranchIndex(b);
+      if (ba !== bb) return ba - bb;
+      return 0;
+    });
+
+    var nodes = rawNodes.map(function (nd, idxPos) {
+      var v = VERSES[nd.ref];
+      var parentRaw = nd.parentId ? rawById[nd.parentId] : null;
+      var parentV = parentRaw ? VERSES[parentRaw.ref] : null;
+      var propKind = nd.propKind;
+      if (nd.tier === 1) {
+        propKind = 'landmark';
+      } else if (isEndless) {
+        var pool = nd.tier === 2 ? TIER2_PROPS : (nd.tier === 3 ? TIER3_PROPS : TIER4_PROPS);
+        propKind = pool[(idxPos + Math.floor(rng() * pool.length)) % pool.length];
+      }
+      return {
+        id: nd.id,
+        ref: v.ref,
+        bookIdx: v.bookIdx,
+        text: v.text,
+        tier: nd.tier,
+        parentId: nd.parentId || null,
+        parentRef: parentV ? parentV.ref : null,
+        parentText: parentV ? parentV.text : null,
+        linkInsight: nd.linkInsight,
+        propKind: propKind
+      };
+    });
+
+    var usedRefs = {};
+    for (var u = 0; u < nodes.length; u++) {
+      usedRefs[nodes[u].ref] = true;
+    }
+
+    var decoyTargetCount = depth === 1 ? 5 : (depth === 3 ? 6 : 7);
+    var decoyOffset = (sNum * 3) % DECOY_POOL.length;
+    var decoys = [];
+    for (var d = 0; d < DECOY_POOL.length && decoys.length < decoyTargetCount; d++) {
+      var item = DECOY_POOL[(decoyOffset + d) % DECOY_POOL.length];
+      if (usedRefs[item.ref]) continue;
+      decoys.push({
+        id: 'decoy-' + (decoys.length + 1),
+        ref: item.ref,
+        bookIdx: item.bookIdx,
+        text: item.text,
+        decoyHint: item.decoyHint,
+        propKind: DECOY_PROPS[(sNum + decoys.length) % DECOY_PROPS.length]
+      });
+    }
+
+    var title = isEndless ? (base.title + ' (Cycle ' + cycle + ')') : base.title;
+    var summary = isEndless
+      ? (base.summary + ' Endless Web #' + sNum + ' — sharper skyline hazards & deeper cross-reference threads.')
+      : base.summary;
+
     return {
-      id: 'endless-' + lvl + '-' + (base.id || 'cluster'),
-      level: lvl,
-      pack: base.pack || 'endless',
-      title: base.title + ' (Tier ' + (cycle + 1) + ')',
+      id: (isEndless ? 'endless-' + sNum + '-' : '') + base.id + '-' + depth + 'x',
+      stageNum: sNum,
+      modeDepth: depth,
+      pack: isEndless ? 'endless' : base.pack,
+      title: title,
+      summary: summary,
       themeColor: base.themeColor,
-      summary: base.summary || 'Endless Cross-Reference Mastery Web — higher altitude, faster Distortion Bombs, sharper decoy towers!',
-      nodes: sourceNodes
+      rootRef: base.rootRef,
+      nodes: nodes,
+      decoys: decoys
     };
   }
 
-  function getChainForLevel(levelNum) {
-    var lvl = Math.max(1, Math.floor(Number(levelNum) || 1));
-    if (lvl <= CORE_CHAINS.length) {
-      return CORE_CHAINS[lvl - 1];
-    }
-    return buildEndlessChain(lvl);
+  function getChainForLevel(lvl, modeDepth) {
+    var sg = buildStageGraph(lvl, modeDepth);
+    return {
+      id: sg.id,
+      level: sg.stageNum,
+      pack: sg.pack,
+      title: sg.title,
+      summary: sg.summary,
+      themeColor: sg.themeColor,
+      nodes: sg.nodes,
+      decoys: sg.decoys,
+      stageGraph: sg
+    };
   }
 
-  var I18N = {
-    en: {
-      appTitle: 'Scripture Web: Cross-Reference Swinger',
-      levelPrefix: 'Level',
-      skipIntro: 'Skip',
-      replayIntro: 'Replay Intro',
-      pauseTitle: 'Pause & Study',
-      resume: 'Resume Swing',
-      senseBtn: 'Sense',
-      zipBtn: 'Zip',
-      webBtn: 'Web',
-      sourcesBtn: 'Sources',
-      insightDefault: 'Swing toward the next glowing Cross-Reference Shard!',
-      decoyBounce: 'Decoy Shard! Check the clue:',
-      rescueMsg: 'Silk-Parachute Rescue! Returned to last safe shard.',
-      bombDefused: 'Distortion Bomb wrapped & defused! +75',
-      bombHit: 'Distortion Bomb rattled your thread! Keep swinging!',
-      chordPatched: 'Chord Patched!',
-      chainCompleteTitle: 'Cross-Reference Circle Restored!',
-      chainCompleteDesc: 'You wove every scripture link back into an unbreakable circle of truth.',
-      nextLevel: 'Next Level',
-      replayChain: 'Replay Chain',
-      webMapTitle: 'Circular Cross-Reference Web Map',
-      webMapSub: '66 Books (Gen → Rev) — Tap any patched link to read its BSB verse & insight.',
-      packLabel: 'Web Pack',
-      packCore: '8 Core Webs',
-      packChristmas: 'Christmas & Shepherd',
-      packEndless: 'Endless (Lv 9–300+)',
-      seasonLabel: 'Liturgical Season',
-      langLabel: 'Language',
-      themeLabel: 'Theme',
-      soundLabel: 'SFX',
-      logLabel: 'Patched Cross-References',
-      close: 'Close',
-      intro1: '63,779 Cross-References — One Unified Story',
-      intro2: 'Woven Into an Unbreakable Circle of Truth...',
-      intro3: 'Shattered by Attack — Swing In & Patch the Web!',
-      intro4: 'Berean Web-Weaver Ready! Aim & Swing!',
-      controlsHint: 'Drag left cyan ring (or WASD/Arrows) to aim • Hold right web ring (or Space) to swing & release to launch!',
-      chordsLbl: 'Chords',
-      bombsLbl: 'Defused',
-      scrollsLbl: 'Scrolls',
-      noSenseLeft: 'No Sense charges left—defuse a bomb or complete a chord!',
-      noZipLeft: 'Zip recharging—swing normally for a moment!'
-    },
-    es: {
-      appTitle: 'Red Bíblica: Balanceo de Referencias Cruzadas',
-      levelPrefix: 'Nivel',
-      skipIntro: 'Saltar',
-      replayIntro: 'Repetir Intro',
-      pauseTitle: 'Pausa y Estudio',
-      resume: 'Seguir Jugando',
-      senseBtn: 'Sentido',
-      zipBtn: 'Impulso',
-      webBtn: 'Red',
-      sourcesBtn: 'Fuentes',
-      insightDefault: '¡Balancéate hacia el siguiente Fragmento de Referencia Cruzada!',
-      decoyBounce: '¡Fragmento señuelo! Mira la pista:',
-      rescueMsg: '¡Rescate con paracaídas de seda! De vuelta al último fragmento seguro.',
-      bombDefused: '¡Bomba de Distorsión envuelta y desactivada! +75',
-      bombHit: '¡Una bomba sacudió tu hilo! ¡Sigue balanceándote!',
-      chordPatched: '¡Arco Conectado!',
-      chainCompleteTitle: '¡Círculo de Referencias Restaurado!',
-      chainCompleteDesc: 'Tejiste cada pasaje bíblico en un círculo inquebrantable de verdad.',
-      nextLevel: 'Siguiente Nivel',
-      replayChain: 'Repetir Cadena',
-      webMapTitle: 'Mapa Circular de Referencias Cruzadas',
-      webMapSub: '66 Libros (Gén → Apoc) — Toca cualquier enlace conectado para leer el verso BSB.',
-      packLabel: 'Paquete Web',
-      packCore: '8 Redes Centrales',
-      packChristmas: 'Navidad y Buen Pastor',
-      packEndless: 'Infinito (Nv 9–300+)',
-      seasonLabel: 'Temporada Litúrgica',
-      langLabel: 'Idioma',
-      themeLabel: 'Tema',
-      soundLabel: 'Audio',
-      logLabel: 'Referencias Conectadas',
-      close: 'Cerrar',
-      intro1: '63,779 Referencias Cruzadas — Una Sola Historia',
-      intro2: 'Tejidas en un Círculo Inquebrantable de Verdad...',
-      intro3: '¡Fracturado por el Ataque — Balancéate y Repara la Red!',
-      intro4: '¡Tejedor Bereano Listo! ¡Apunta y Balancéate!',
-      controlsHint: 'Arrastra el anillo izquierdo (o WASD) para apuntar • Mantén el anillo derecho (o Espacio) para balancearte.',
-      chordsLbl: 'Arcos',
-      bombsLbl: 'Desactivadas',
-      scrollsLbl: 'Pergaminos',
-      noSenseLeft: 'Sin cargas de Sentido — ¡desactiva una bomba!',
-      noZipLeft: '¡Impulso recargando — balancéate un momento!'
-    },
-    pt: {
-      appTitle: 'Teia Bíblica: Balanço de Referências Cruzadas',
-      levelPrefix: 'Nível',
-      skipIntro: 'Pular',
-      replayIntro: 'Rever Intro',
-      pauseTitle: 'Pausa e Estudo',
-      resume: 'Continuar',
-      senseBtn: 'Sentido',
-      zipBtn: 'Disparo',
-      webBtn: 'Teia',
-      sourcesBtn: 'Fontes',
-      insightDefault: 'Balance-se até o próximo Fragmento de Referência Cruzada!',
-      decoyBounce: 'Fragmento chamariz! Veja a dica:',
-      rescueMsg: 'Resgate de paraquedas de seda! De volta ao último fragmento seguro.',
-      bombDefused: 'Bomba de Distorção envolvida e desarmada! +75',
-      bombHit: 'Uma bomba sacudiu sua teia! Continue!',
-      chordPatched: 'Arco Conectado!',
-      chainCompleteTitle: 'Círculo de Referências Restaurado!',
-      chainCompleteDesc: 'Você teceu cada passagem bíblica de volta em um círculo de verdade.',
-      nextLevel: 'Próximo Nível',
-      replayChain: 'Repetir Cadeia',
-      webMapTitle: 'Mapa Circular de Referências Cruzadas',
-      webMapSub: '66 Livros (Gn → Ap) — Toque em qualquer elo restaurado para ler o texto.',
-      packLabel: 'Pacote',
-      packCore: '8 Teias Principais',
-      packChristmas: 'Natal e Bom Pastor',
-      packEndless: 'Infinito (Nv 9–300+)',
-      seasonLabel: 'Estação Litúrgica',
-      langLabel: 'Idioma',
-      themeLabel: 'Tema',
-      soundLabel: 'Som',
-      logLabel: 'Referências Restauradas',
-      close: 'Fechar',
-      intro1: '63.779 Referências Cruzadas — Uma Só História',
-      intro2: 'Tecidas em um Círculo Inquebrável de Verdade...',
-      intro3: 'Estilhaçado pelo Ataque — Balance e Restaure a Teia!',
-      intro4: 'Tecelão Bereano Pronto! Mire e Balance!',
-      controlsHint: 'Arraste o anel esquerdo (ou WASD) para mirar • Segure o anel direito (ou Espaço) para balançar.',
-      chordsLbl: 'Arcos',
-      bombsLbl: 'Desarmadas',
-      scrollsLbl: 'Pergaminhos',
-      noSenseLeft: 'Sem cargas de Sentido — desarme uma bomba!',
-      noZipLeft: 'Disparo recarregando — balance normalmente!'
-    },
-    fr: {
-      appTitle: 'Toile Biblique : Balancier des Références Croisées',
-      levelPrefix: 'Niveau',
-      skipIntro: 'Passer',
-      replayIntro: 'Revoir l’Intro',
-      pauseTitle: 'Pause & Étude',
-      resume: 'Reprendre',
-      senseBtn: 'Sens',
-      zipBtn: 'Élan',
-      webBtn: 'Toile',
-      sourcesBtn: 'Sources',
-      insightDefault: 'Balancez-vous vers le prochain Éclat de Référence Croisée !',
-      decoyBounce: 'Éclat leurre ! Lisez l’indice :',
-      rescueMsg: 'Sauvetage en parachute de soie ! Retour au dernier éclat sûr.',
-      bombDefused: 'Bombe de Distorsion enveloppée et désamorcée ! +75',
-      bombHit: 'Une bombe a secoué votre fil ! Continuez !',
-      chordPatched: 'Arc Relié !',
-      chainCompleteTitle: 'Cercle des Références Restauré !',
-      chainCompleteDesc: 'Vous avez tissé chaque passage dans un cercle de vérité incassable.',
-      nextLevel: 'Niveau Suivant',
-      replayChain: 'Rejouer la Chaîne',
-      webMapTitle: 'Carte Circulaire des Références Croisées',
-      webMapSub: '66 Livres (Gen → Apoc) — Touchez un lien réparé pour lire le verset.',
-      packLabel: 'Pack',
-      packCore: '8 Toiles Principales',
-      packChristmas: 'Noël & Bon Berger',
-      packEndless: 'Infini (Niv 9–300+)',
-      seasonLabel: 'Saison Liturgique',
-      langLabel: 'Langue',
-      themeLabel: 'Thème',
-      soundLabel: 'Son',
-      logLabel: 'Références Réparées',
-      close: 'Fermer',
-      intro1: '63 779 Références Croisées — Une Seule Histoire',
-      intro2: 'Tissées en un Cercle de Vérité Incassable...',
-      intro3: 'Brisé par l’Attaque — Balancez-vous et Réparez la Toile !',
-      intro4: 'Tisserand Béréen Prêt ! Visez et Balancez !',
-      controlsHint: 'Glissez l’anneau gauche (ou ZQSD/Flèches) pour viser • Maintenez l’anneau droit (ou Espace).',
-      chordsLbl: 'Arcs',
-      bombsLbl: 'Désamorcées',
-      scrollsLbl: 'Rouleaux',
-      noSenseLeft: 'Plus de charges Sens — désamorcez une bombe !',
-      noZipLeft: 'Élan en recharge — balancez-vous !'
-    },
-    id: {
-      appTitle: 'Jaring Alkitab: Ayunan Referensi Silang',
-      levelPrefix: 'Level',
-      skipIntro: 'Lewati',
-      replayIntro: 'Putar Ulang Intro',
-      pauseTitle: 'Jeda & Belajar',
-      resume: 'Lanjutkan',
-      senseBtn: 'Indra',
-      zipBtn: 'Luncur',
-      webBtn: 'Jaring',
-      sourcesBtn: 'Sumber',
-      insightDefault: 'Berayunlah menuju Pecahan Referensi Silang berikutnya!',
-      decoyBounce: 'Pecahan umpan! Cek petunjuknya:',
-      rescueMsg: 'Penyelamatan Parasut Sutra! Kembali ke pecahan aman terakhir.',
-      bombDefused: 'Bom Distorsi dibungkus & dijinakkan! +75',
-      bombHit: 'Bom Distorsi mengguncang benangmu! Terus berayun!',
-      chordPatched: 'Tali Tersambung!',
-      chainCompleteTitle: 'Lingkaran Referensi Pulih!',
-      chainCompleteDesc: 'Anda menenun kembali setiap ayat menjadi lingkaran kebenaran yang utuh.',
-      nextLevel: 'Level Berikutnya',
-      replayChain: 'Ulangi Rantai',
-      webMapTitle: 'Peta Melingkar Referensi Silang',
-      webMapSub: '66 Kitab (Kej → Why) — Ketuk tautan yang pulih untuk membaca ayat.',
-      packLabel: 'Paket Jaring',
-      packCore: '8 Jaring Inti',
-      packChristmas: 'Natal & Gembala Baik',
-      packEndless: 'Tanpa Batas (Lv 9–300+)',
-      seasonLabel: 'Musim Liturgi',
-      langLabel: 'Bahasa',
-      themeLabel: 'Tema',
-      soundLabel: 'Suara',
-      logLabel: 'Referensi Tersambung',
-      close: 'Tutup',
-      intro1: '63.779 Referensi Silang — Satu Kisah Utuh',
-      intro2: 'Ditenun Menjadi Lingkaran Kebenaran yang Kokoh...',
-      intro3: 'Hancur Diserang — Berayunlah & Tambal Jaringnya!',
-      intro4: 'Penenun Berea Siap! Bidik & Berayun!',
-      controlsHint: 'Seret cincin kiri (atau WASD) untuk membidik • Tahan cincin kanan (atau Spasi) untuk berayun.',
-      chordsLbl: 'Tali',
-      bombsLbl: 'Dijinakkan',
-      scrollsLbl: 'Gulungan',
-      noSenseLeft: 'Muatan Indra habis — jinakkan bom!',
-      noZipLeft: 'Luncur sedang mengisi ulang!'
-    },
-    tl: {
-      appTitle: 'Web ng Kasulatan: Tagahabi ng Cross-Reference',
-      levelPrefix: 'Antas',
-      skipIntro: 'Laktawan',
-      replayIntro: 'Ulitin ang Intro',
-      pauseTitle: 'Pahinga at Aral',
-      resume: 'Magpatuloy',
-      senseBtn: 'Damdam',
-      zipBtn: 'Lipad',
-      webBtn: 'Web',
-      sourcesBtn: 'Sanggunian',
-      insightDefault: 'Mag-swing patungo sa susunod na Cross-Reference Shard!',
-      decoyBounce: 'Decoy Shard! Tingnan ang pahiwatig:',
-      rescueMsg: 'Silk-Parachute Rescue! Ibinalik sa huling ligtas na shard.',
-      bombDefused: 'Nabalot at na-defuse ang Distortion Bomb! +75',
-      bombHit: 'Niyanig ng bomba ang hibla mo! Tuloy ang swing!',
-      chordPatched: 'Naikabit ang Sinulid!',
-      chainCompleteTitle: 'Naibalik ang Bilog ng Cross-Reference!',
-      chainCompleteDesc: 'Naihabi mong muli ang bawat talata sa isang matibay na bilog ng katotohanan.',
-      nextLevel: 'Susunod na Antas',
-      replayChain: 'Ulitin ang Web',
-      webMapTitle: 'Pabilog na Mapa ng Cross-Reference',
-      webMapSub: '66 Aklat (Gen → Pah) — Pindutin ang nakakabit na talata para mabasa.',
-      packLabel: 'Pack',
-      packCore: '8 Pangunahing Web',
-      packChristmas: 'Pasko at Mabuting Pastol',
-      packEndless: 'Walang Hanggan (Lv 9–300+)',
-      seasonLabel: 'Panahong Liturhikal',
-      langLabel: 'Wika',
-      themeLabel: 'Tema',
-      soundLabel: 'Tunog',
-      logLabel: 'Mga Nakakabit na Talata',
-      close: 'Isara',
-      intro1: '63,779 Cross-References — Iisang Kuwento',
-      intro2: 'Hinabi sa Isang Matibay na Bilog ng Katotohanan...',
-      intro3: 'Nabasag ng Pag-atake — Mag-swing at Ayusin ang Web!',
-      intro4: 'Handa na ang Berean Web-Weaver! Asintahin at Mag-swing!',
-      controlsHint: 'I-drag ang kaliwang singsing (o WASD) • Pindutin nang matagal ang kanang singsing (o Space).',
-      chordsLbl: 'Hibla',
-      bombsLbl: 'Na-defuse',
-      scrollsLbl: 'Balumbon',
-      noSenseLeft: 'Walang natitirang Sense — mag-defuse ng bomba!',
-      noZipLeft: 'Nagre-recharge pa ang Zip!'
-    },
-    he: {
-      appTitle: 'קורי הכתובים: טווה ההצלבות',
-      levelPrefix: 'שלב',
-      skipIntro: 'דלג',
-      replayIntro: 'נגן פתיח שוב',
-      pauseTitle: 'השהיה ולימוד',
-      resume: 'המשך בתנופה',
-      senseBtn: 'חוש',
-      zipBtn: 'זינוק',
-      webBtn: 'רשת',
-      sourcesBtn: 'מקורות',
-      insightDefault: 'התנדנד אל שבר ההצלבה הזוהר הבא!',
-      decoyBounce: 'שבר הטעיה! בדוק את הרמז:',
-      rescueMsg: 'חילוץ במצנח משי! חזרת אל השבר הבטוח האחרון.',
-      bombDefused: 'פצצת עיוות נעטפה ונוטרלה! +75',
-      bombHit: 'פצצת עיוות טלטלה את הקור! המשך!',
-      chordPatched: 'המיתר חובר!',
-      chainCompleteTitle: 'מעגל ההצלבות שוקם!',
-      chainCompleteDesc: 'ארגת כל פסוק חזרה אל מעגל אמת בלתי ניתן לשבירה.',
-      nextLevel: 'לשלב הבא',
-      replayChain: 'שחק שוב',
-      webMapTitle: 'מפת קורי ההצלבות המעגלית',
-      webMapSub: '66 ספרים (בראשית ← התגלות) — הקש על קישור משוקם לקריאה.',
-      packLabel: 'חבילת קורים',
-      packCore: '8 רשתות ליבה',
-      packChristmas: 'התגלמות והרועה הטוב',
-      packEndless: 'אינסופי (שלב 9–300+)',
-      seasonLabel: 'עונה ליטורגית',
-      langLabel: 'שפה',
-      themeLabel: 'ערכת נושא',
-      soundLabel: 'צלילים',
-      logLabel: 'הצלבות שחוברו',
-      close: 'סגור',
-      intro1: '63,779 הפניות צולבות — סיפור מאוחד אחד',
-      intro2: 'שזורות יחד למעגל אמת בלתי ניתן לשבירה...',
-      intro3: 'נופץ בהתקפה — הזנק ותקן את הרשת!',
-      intro4: 'אורג ברֵאה מוכן! כוון והתנדנד!',
-      controlsHint: 'גרור את הטבעת השמאלית (או WASD) לכיוון • החזק את הטבעת הימנית (או רווח) לתנופה.',
-      chordsLbl: 'מיתרים',
-      bombsLbl: 'נוטרלו',
-      scrollsLbl: 'מגילות',
-      noSenseLeft: 'אין טעינות חוש — נטרל פצצה!',
-      noZipLeft: 'הזינוק נטען מחדש!'
-    },
-    ar: {
-      appTitle: 'شبكة الكتاب المقدس: متأرجح الشواهد المتقابلة',
-      levelPrefix: 'المستوى',
-      skipIntro: 'تخطي',
-      replayIntro: 'إعادة المقدمة',
-      pauseTitle: 'إيقاف مؤقت ودراسة',
-      resume: 'متابعة التأرجح',
-      senseBtn: 'استشعار',
-      zipBtn: 'اندفاع',
-      webBtn: 'الشبكة',
-      sourcesBtn: 'المصادر',
-      insightDefault: 'تأرجح نحو شظية الشاهد المتقابل المتوهجة التالية!',
-      decoyBounce: 'شظية تمويه! راجع الدليل:',
-      rescueMsg: 'إنقاذ بمظلة الحرير! تمت العودة إلى آخر شظية آمنة.',
-      bombDefused: 'تم تغليف قنبلة التشويه وتعطيلها! +75',
-      bombHit: 'هزّت قنبلة التشويه خيطك! واصل التأرجح!',
-      chordPatched: 'تم وصل الوتر!',
-      chainCompleteTitle: 'تم ترميم دائرة الشواهد!',
-      chainCompleteDesc: 'لقد نسجت كل شاهد كتابي في دائرة حق لا تنكسر.',
-      nextLevel: 'المستوى التالي',
-      replayChain: 'إعادة السلسلة',
-      webMapTitle: 'خريطة دائرة الشواهد المتقابلة',
-      webMapSub: '66 سفرًا (التكوين ← الرؤيا) — اضغط على أي رابط لقراءة الآية.',
-      packLabel: 'حزمة الشبكة',
-      packCore: '8 شبكات أساسية',
-      packChristmas: 'التجسد والراعي الصالح',
-      packEndless: 'لانهائي (مستوى 9–300+)',
-      seasonLabel: 'الموسم الليتورجي',
-      langLabel: 'اللغة',
-      themeLabel: 'المظهر',
-      soundLabel: 'الصوت',
-      logLabel: 'الشواهد الموصولة',
-      close: 'إغلاق',
-      intro1: '63,779 شاهدًا متقابلاً — قصة واحدة مترابطة',
-      intro2: 'منسوجة في دائرة حق لا تنكسر...',
-      intro3: 'تحطمت بالهجوم — تأرجح وأصلح الشبكة!',
-      intro4: 'نساج بيرية مستعد! صوّب وتأرجح!',
-      controlsHint: 'اسحب الحلقة اليسرى للتصويب • اضغط مطولاً على الحلقة اليمنى للتأرجح.',
-      chordsLbl: 'الأوتار',
-      bombsLbl: 'المعطلة',
-      scrollsLbl: 'المخطوطات',
-      noSenseLeft: 'نفدت شحنات الاستشعار — عطّل قنبلة!',
-      noZipLeft: 'الاندفاع قيد إعادة الشحن!'
-    },
-    fa: {
-      appTitle: 'تار کتاب مقدس: تاب‌خور ارجاعات متقابل',
-      levelPrefix: 'مرحله',
-      skipIntro: 'رد کردن',
-      replayIntro: 'پخش دوباره مقدمه',
-      pauseTitle: 'توقف و مطالعه',
-      resume: 'ادامه حرکت',
-      senseBtn: 'حسگر',
-      zipBtn: 'پرش',
-      webBtn: 'تار',
-      sourcesBtn: 'منابع',
-      insightDefault: 'به سوی قطعه ارجاع متقابل درخشان بعدی تاب بخورید!',
-      decoyBounce: 'قطعه فریبنده! سرنخ را ببینید:',
-      rescueMsg: 'نجات با چتر ابریشمی! بازگشت به آخرین قطعه امن.',
-      bombDefused: 'بمب تحریف پیچیده و خنثی شد! +75',
-      bombHit: 'بمب تحریف تار شما را لرزاند! ادامه دهید!',
-      chordPatched: 'وتر متصل شد!',
-      chainCompleteTitle: 'دایره ارجاعات بازسازی شد!',
-      chainCompleteDesc: 'همه آیات را دوباره در یک دایره حقیقت شکست‌ناپذیر بافتید.',
-      nextLevel: 'مرحله بعدی',
-      replayChain: 'تکرار زنجیره',
-      webMapTitle: 'نقشه دایره‌ای ارجاعات متقابل',
-      webMapSub: '۶۶ کتاب (پیدایش ← مکاشفه) — برای خواندن آیه روی هر پیوند بزنید.',
-      packLabel: 'بسته تار',
-      packCore: '۸ تار اصلی',
-      packChristmas: 'تجسم و شبان نیکو',
-      packEndless: 'بی‌پایان (مرحله ۹–۳۰۰+)',
-      seasonLabel: 'فصل مذهبی',
-      langLabel: 'زبان',
-      themeLabel: 'پوسته',
-      soundLabel: 'صدا',
-      logLabel: 'ارجاعات متصل‌شده',
-      close: 'بستن',
-      intro1: '۶۳٬۷۷۹ ارجاع متقابل — یک داستان یکپارچه',
-      intro2: 'بافته‌شده در دایره شکست‌ناپذیر حقیقت...',
-      intro3: 'در حمله شکسته شد — تاب بخورید و تار را ترمیم کنید!',
-      intro4: 'بافنده بِرِیَه آماده است! نشانه بگیرید و تاب بخورید!',
-      controlsHint: 'حلقه چپ را بکشید تا نشانه بگیرید • حلقه راست را نگه دارید تا تاب بخورید.',
-      chordsLbl: 'وترها',
-      bombsLbl: 'خنثی‌شده',
-      scrollsLbl: 'طومارها',
-      noSenseLeft: 'شارژ حسگر تمام شد — بمبی را خنثی کنید!',
-      noZipLeft: 'پرش در حال شارژ مجدد است!'
-    }
-  };
+  var CORE_CHAINS = STAGES.map(function (st) {
+    return getChainForLevel(st.stageNum, 1);
+  });
+
+  var I18N = {"en":{"appTitle":"Scripture Web: Cross-Reference Swinger","levelPrefix":"Level","skipIntro":"Skip","replayIntro":"Replay Intro","pauseTitle":"Pause & Study","resume":"Resume Swing","senseBtn":"Sense","zipBtn":"Zip","webBtn":"Web","sourcesBtn":"Sources","insightDefault":"Swing toward the next glowing Cross-Reference Shard!","decoyBounce":"Decoy Shard! Check the clue:","rescueMsg":"Silk-Parachute Rescue! Returned to last safe shard.","bombDefused":"Distortion Bomb wrapped & defused! +75","bombHit":"Distortion Bomb rattled your thread! Keep swinging!","chordPatched":"Chord Patched!","chainCompleteTitle":"Cross-Reference Circle Restored!","chainCompleteDesc":"You wove every scripture link back into an unbreakable circle of truth.","nextLevel":"Next Level","replayChain":"Replay Chain","webMapTitle":"Circular Cross-Reference Web Map","webMapSub":"66 Books (Gen → Rev) — Tap any patched link to read its BSB verse & insight.","packLabel":"Web Pack","packCore":"8 Core Webs","packChristmas":"Christmas & Shepherd","packEndless":"Endless (Lv 9–300+)","seasonLabel":"Liturgical Season","langLabel":"Language","themeLabel":"Theme","soundLabel":"SFX","logLabel":"Patched Cross-References","close":"Close","intro1":"63,779 Cross-References — One Unified Story","intro2":"Woven Into an Unbreakable Circle of Truth...","intro3":"Shattered by Attack — Swing In & Patch the Web!","intro4":"Berean Web-Weaver Ready! Aim & Swing!","controlsHint":"Drag left cyan ring (or WASD/Arrows) to aim • Hold right web ring (or Space) to swing & release to launch!","chordsLbl":"Chords","bombsLbl":"Defused","scrollsLbl":"Scrolls","noSenseLeft":"No Sense charges left—defuse a bomb or complete a chord!","noZipLeft":"Zip recharging—swing normally for a moment!","skip":"Skip","sense":"Sense","zip":"Zip","webmap":"Web","mode1x":"1x Easy","mode3x":"3x Hard","mode4x":"4x Master","jump":"Jump","crawlHint":"Hold Jump/Up on web to reel up • Touch wall to wall-crawl!","popupContinue":"Keep Swinging 🕸️","connectedTo":"Connected to","lockedTierMsg":"Connect {parentRef} first!"},"es":{"appTitle":"Red Bíblica: Balanceo de Referencias Cruzadas","levelPrefix":"Nivel","skipIntro":"Saltar","replayIntro":"Repetir Intro","pauseTitle":"Pausa y Estudio","resume":"Seguir Jugando","senseBtn":"Sentido","zipBtn":"Impulso","webBtn":"Red","sourcesBtn":"Fuentes","insightDefault":"¡Balancéate hacia el siguiente Fragmento de Referencia Cruzada!","decoyBounce":"¡Fragmento señuelo! Mira la pista:","rescueMsg":"¡Rescate con paracaídas de seda! De vuelta al último fragmento seguro.","bombDefused":"¡Bomba de Distorsión envuelta y desactivada! +75","bombHit":"¡Una bomba sacudió tu hilo! ¡Sigue balanceándote!","chordPatched":"¡Arco Conectado!","chainCompleteTitle":"¡Círculo de Referencias Restaurado!","chainCompleteDesc":"Tejiste cada pasaje bíblico en un círculo inquebrantable de verdad.","nextLevel":"Siguiente Nivel","replayChain":"Repetir Cadena","webMapTitle":"Mapa Circular de Referencias Cruzadas","webMapSub":"66 Libros (Gén → Apoc) — Toca cualquier enlace conectado para leer el verso BSB.","packLabel":"Paquete Web","packCore":"8 Redes Centrales","packChristmas":"Navidad y Buen Pastor","packEndless":"Infinito (Nv 9–300+)","seasonLabel":"Temporada Litúrgica","langLabel":"Idioma","themeLabel":"Tema","soundLabel":"Audio","logLabel":"Referencias Conectadas","close":"Cerrar","intro1":"63,779 Referencias Cruzadas — Una Sola Historia","intro2":"Tejidas en un Círculo Inquebrantable de Verdad...","intro3":"¡Fracturado por el Ataque — Balancéate y Repara la Red!","intro4":"¡Tejedor Bereano Listo! ¡Apunta y Balancéate!","controlsHint":"Arrastra el anillo izquierdo (o WASD) para apuntar • Mantén el anillo derecho (o Espacio) para balancearte.","chordsLbl":"Arcos","bombsLbl":"Desactivadas","scrollsLbl":"Pergaminos","noSenseLeft":"Sin cargas de Sentido — ¡desactiva una bomba!","noZipLeft":"¡Impulso recargando — balancéate un momento!","skip":"Saltar","sense":"Sentido","zip":"Impulso","webmap":"Red","mode1x":"1x Fácil","mode3x":"3x Difícil","mode4x":"4x Maestro","jump":"Saltar","crawlHint":"Mantén Saltar/Arriba para subir por la red • ¡Toca un muro para trepar!","popupContinue":"Seguir Balanceándose 🕸️","connectedTo":"Conectado con","lockedTierMsg":"¡Conecta {parentRef} primero!"},"pt":{"appTitle":"Teia Bíblica: Balanço de Referências Cruzadas","levelPrefix":"Nível","skipIntro":"Pular","replayIntro":"Rever Intro","pauseTitle":"Pausa e Estudo","resume":"Continuar","senseBtn":"Sentido","zipBtn":"Disparo","webBtn":"Teia","sourcesBtn":"Fontes","insightDefault":"Balance-se até o próximo Fragmento de Referência Cruzada!","decoyBounce":"Fragmento chamariz! Veja a dica:","rescueMsg":"Resgate de paraquedas de seda! De volta ao último fragmento seguro.","bombDefused":"Bomba de Distorção envolvida e desarmada! +75","bombHit":"Uma bomba sacudiu sua teia! Continue!","chordPatched":"Arco Conectado!","chainCompleteTitle":"Círculo de Referências Restaurado!","chainCompleteDesc":"Você teceu cada passagem bíblica de volta em um círculo de verdade.","nextLevel":"Próximo Nível","replayChain":"Repetir Cadeia","webMapTitle":"Mapa Circular de Referências Cruzadas","webMapSub":"66 Livros (Gn → Ap) — Toque em qualquer elo restaurado para ler o texto.","packLabel":"Pacote","packCore":"8 Teias Principais","packChristmas":"Natal e Bom Pastor","packEndless":"Infinito (Nv 9–300+)","seasonLabel":"Estação Litúrgica","langLabel":"Idioma","themeLabel":"Tema","soundLabel":"Som","logLabel":"Referências Restauradas","close":"Fechar","intro1":"63.779 Referências Cruzadas — Uma Só História","intro2":"Tecidas em um Círculo Inquebrável de Verdade...","intro3":"Estilhaçado pelo Ataque — Balance e Restaure a Teia!","intro4":"Tecelão Bereano Pronto! Mire e Balance!","controlsHint":"Arraste o anel esquerdo (ou WASD) para mirar • Segure o anel direito (ou Espaço) para balançar.","chordsLbl":"Arcos","bombsLbl":"Desarmadas","scrollsLbl":"Pergaminhos","noSenseLeft":"Sem cargas de Sentido — desarme uma bomba!","noZipLeft":"Disparo recarregando — balance normalmente!","skip":"Pular","sense":"Sentido","zip":"Disparo","webmap":"Teia","mode1x":"1x Fácil","mode3x":"3x Difícil","mode4x":"4x Mestre","jump":"Pular","crawlHint":"Segure Pular/Cima na teia para subir • Toque a parede para escalar!","popupContinue":"Continuar Balançando 🕸️","connectedTo":"Conectado a","lockedTierMsg":"Conecte {parentRef} primeiro!"},"fr":{"appTitle":"Toile Biblique : Balancier des Références Croisées","levelPrefix":"Niveau","skipIntro":"Passer","replayIntro":"Revoir l’Intro","pauseTitle":"Pause & Étude","resume":"Reprendre","senseBtn":"Sens","zipBtn":"Élan","webBtn":"Toile","sourcesBtn":"Sources","insightDefault":"Balancez-vous vers le prochain Éclat de Référence Croisée !","decoyBounce":"Éclat leurre ! Lisez l’indice :","rescueMsg":"Sauvetage en parachute de soie ! Retour au dernier éclat sûr.","bombDefused":"Bombe de Distorsion enveloppée et désamorcée ! +75","bombHit":"Une bombe a secoué votre fil ! Continuez !","chordPatched":"Arc Relié !","chainCompleteTitle":"Cercle des Références Restauré !","chainCompleteDesc":"Vous avez tissé chaque passage dans un cercle de vérité incassable.","nextLevel":"Niveau Suivant","replayChain":"Rejouer la Chaîne","webMapTitle":"Carte Circulaire des Références Croisées","webMapSub":"66 Livres (Gen → Apoc) — Touchez un lien réparé pour lire le verset.","packLabel":"Pack","packCore":"8 Toiles Principales","packChristmas":"Noël & Bon Berger","packEndless":"Infini (Niv 9–300+)","seasonLabel":"Saison Liturgique","langLabel":"Langue","themeLabel":"Thème","soundLabel":"Son","logLabel":"Références Réparées","close":"Fermer","intro1":"63 779 Références Croisées — Une Seule Histoire","intro2":"Tissées en un Cercle de Vérité Incassable...","intro3":"Brisé par l’Attaque — Balancez-vous et Réparez la Toile !","intro4":"Tisserand Béréen Prêt ! Visez et Balancez !","controlsHint":"Glissez l’anneau gauche (ou ZQSD/Flèches) pour viser • Maintenez l’anneau droit (ou Espace).","chordsLbl":"Arcs","bombsLbl":"Désamorcées","scrollsLbl":"Rouleaux","noSenseLeft":"Plus de charges Sens — désamorcez une bombe !","noZipLeft":"Élan en recharge — balancez-vous !","skip":"Passer","sense":"Sens","zip":"Élan","webmap":"Toile","mode1x":"1x Facile","mode3x":"3x Difficile","mode4x":"4x Maître","jump":"Sauter","crawlHint":"Maintenez Sauter/Haut sur le fil pour grimper • Touchez un mur pour escalader !","popupContinue":"Continuer à se balancer 🕸️","connectedTo":"Relié à","lockedTierMsg":"Connectez d’abord {parentRef} !"},"id":{"appTitle":"Jaring Alkitab: Ayunan Referensi Silang","levelPrefix":"Level","skipIntro":"Lewati","replayIntro":"Putar Ulang Intro","pauseTitle":"Jeda & Belajar","resume":"Lanjutkan","senseBtn":"Indra","zipBtn":"Luncur","webBtn":"Jaring","sourcesBtn":"Sumber","insightDefault":"Berayunlah menuju Pecahan Referensi Silang berikutnya!","decoyBounce":"Pecahan umpan! Cek petunjuknya:","rescueMsg":"Penyelamatan Parasut Sutra! Kembali ke pecahan aman terakhir.","bombDefused":"Bom Distorsi dibungkus & dijinakkan! +75","bombHit":"Bom Distorsi mengguncang benangmu! Terus berayun!","chordPatched":"Tali Tersambung!","chainCompleteTitle":"Lingkaran Referensi Pulih!","chainCompleteDesc":"Anda menenun kembali setiap ayat menjadi lingkaran kebenaran yang utuh.","nextLevel":"Level Berikutnya","replayChain":"Ulangi Rantai","webMapTitle":"Peta Melingkar Referensi Silang","webMapSub":"66 Kitab (Kej → Why) — Ketuk tautan yang pulih untuk membaca ayat.","packLabel":"Paket Jaring","packCore":"8 Jaring Inti","packChristmas":"Natal & Gembala Baik","packEndless":"Tanpa Batas (Lv 9–300+)","seasonLabel":"Musim Liturgi","langLabel":"Bahasa","themeLabel":"Tema","soundLabel":"Suara","logLabel":"Referensi Tersambung","close":"Tutup","intro1":"63.779 Referensi Silang — Satu Kisah Utuh","intro2":"Ditenun Menjadi Lingkaran Kebenaran yang Kokoh...","intro3":"Hancur Diserang — Berayunlah & Tambal Jaringnya!","intro4":"Penenun Berea Siap! Bidik & Berayun!","controlsHint":"Seret cincin kiri (atau WASD) untuk membidik • Tahan cincin kanan (atau Spasi) untuk berayun.","chordsLbl":"Tali","bombsLbl":"Dijinakkan","scrollsLbl":"Gulungan","noSenseLeft":"Muatan Indra habis — jinakkan bom!","noZipLeft":"Luncur sedang mengisi ulang!","skip":"Lewati","sense":"Indra","zip":"Luncur","webmap":"Jaring","mode1x":"1x Mudah","mode3x":"3x Sulit","mode4x":"4x Master","jump":"Lompat","crawlHint":"Tahan Lompat/Atas di jaring untuk memanjat • Sentuh dinding untuk merayap!","popupContinue":"Terus Berayun 🕸️","connectedTo":"Terhubung ke","lockedTierMsg":"Sambungkan {parentRef} terlebih dahulu!"},"tl":{"appTitle":"Web ng Kasulatan: Tagahabi ng Cross-Reference","levelPrefix":"Antas","skipIntro":"Laktawan","replayIntro":"Ulitin ang Intro","pauseTitle":"Pahinga at Aral","resume":"Magpatuloy","senseBtn":"Damdam","zipBtn":"Lipad","webBtn":"Web","sourcesBtn":"Sanggunian","insightDefault":"Mag-swing patungo sa susunod na Cross-Reference Shard!","decoyBounce":"Decoy Shard! Tingnan ang pahiwatig:","rescueMsg":"Silk-Parachute Rescue! Ibinalik sa huling ligtas na shard.","bombDefused":"Nabalot at na-defuse ang Distortion Bomb! +75","bombHit":"Niyanig ng bomba ang hibla mo! Tuloy ang swing!","chordPatched":"Naikabit ang Sinulid!","chainCompleteTitle":"Naibalik ang Bilog ng Cross-Reference!","chainCompleteDesc":"Naihabi mong muli ang bawat talata sa isang matibay na bilog ng katotohanan.","nextLevel":"Susunod na Antas","replayChain":"Ulitin ang Web","webMapTitle":"Pabilog na Mapa ng Cross-Reference","webMapSub":"66 Aklat (Gen → Pah) — Pindutin ang nakakabit na talata para mabasa.","packLabel":"Pack","packCore":"8 Pangunahing Web","packChristmas":"Pasko at Mabuting Pastol","packEndless":"Walang Hanggan (Lv 9–300+)","seasonLabel":"Panahong Liturhikal","langLabel":"Wika","themeLabel":"Tema","soundLabel":"Tunog","logLabel":"Mga Nakakabit na Talata","close":"Isara","intro1":"63,779 Cross-References — Iisang Kuwento","intro2":"Hinabi sa Isang Matibay na Bilog ng Katotohanan...","intro3":"Nabasag ng Pag-atake — Mag-swing at Ayusin ang Web!","intro4":"Handa na ang Berean Web-Weaver! Asintahin at Mag-swing!","controlsHint":"I-drag ang kaliwang singsing (o WASD) • Pindutin nang matagal ang kanang singsing (o Space).","chordsLbl":"Hibla","bombsLbl":"Na-defuse","scrollsLbl":"Balumbon","noSenseLeft":"Walang natitirang Sense — mag-defuse ng bomba!","noZipLeft":"Nagre-recharge pa ang Zip!","skip":"Laktawan","sense":"Damdam","zip":"Lipad","webmap":"Web","mode1x":"1x Madali","mode3x":"3x Mahirap","mode4x":"4x Master","jump":"Talon","crawlHint":"Hawakan ang Talon/Taas sa web para umakyat • Dumikit sa pader para gumapang!","popupContinue":"Tuloy ang Pag-swing 🕸️","connectedTo":"Nakakabit sa","lockedTierMsg":"Ikabit muna ang {parentRef}!"},"he":{"appTitle":"קורי הכתובים: טווה ההצלבות","levelPrefix":"שלב","skipIntro":"דלג","replayIntro":"נגן פתיח שוב","pauseTitle":"השהיה ולימוד","resume":"המשך בתנופה","senseBtn":"חוש","zipBtn":"זינוק","webBtn":"רשת","sourcesBtn":"מקורות","insightDefault":"התנדנד אל שבר ההצלבה הזוהר הבא!","decoyBounce":"שבר הטעיה! בדוק את הרמז:","rescueMsg":"חילוץ במצנח משי! חזרת אל השבר הבטוח האחרון.","bombDefused":"פצצת עיוות נעטפה ונוטרלה! +75","bombHit":"פצצת עיוות טלטלה את הקור! המשך!","chordPatched":"המיתר חובר!","chainCompleteTitle":"מעגל ההצלבות שוקם!","chainCompleteDesc":"ארגת כל פסוק חזרה אל מעגל אמת בלתי ניתן לשבירה.","nextLevel":"לשלב הבא","replayChain":"שחק שוב","webMapTitle":"מפת קורי ההצלבות המעגלית","webMapSub":"66 ספרים (בראשית ← התגלות) — הקש על קישור משוקם לקריאה.","packLabel":"חבילת קורים","packCore":"8 רשתות ליבה","packChristmas":"התגלמות והרועה הטוב","packEndless":"אינסופי (שלב 9–300+)","seasonLabel":"עונה ליטורגית","langLabel":"שפה","themeLabel":"ערכת נושא","soundLabel":"צלילים","logLabel":"הצלבות שחוברו","close":"סגור","intro1":"63,779 הפניות צולבות — סיפור מאוחד אחד","intro2":"שזורות יחד למעגל אמת בלתי ניתן לשבירה...","intro3":"נופץ בהתקפה — הזנק ותקן את הרשת!","intro4":"אורג ברֵאה מוכן! כוון והתנדנד!","controlsHint":"גרור את הטבעת השמאלית (או WASD) לכיוון • החזק את הטבעת הימנית (או רווח) לתנופה.","chordsLbl":"מיתרים","bombsLbl":"נוטרלו","scrollsLbl":"מגילות","noSenseLeft":"אין טעינות חוש — נטרל פצצה!","noZipLeft":"הזינוק נטען מחדש!","skip":"דלג","sense":"חוש","zip":"זינוק","webmap":"רשת","mode1x":"1x קל","mode3x":"3x קשה","mode4x":"4x אמן","jump":"קפוץ","crawlHint":"החזק קפוץ/למעלה על הקור לטיפוס • גע בקיר כדי לטפס עליו!","popupContinue":"המשך להתנדנד 🕸️","connectedTo":"מחובר אל","lockedTierMsg":"חבר תחילה את {parentRef}!"},"ar":{"appTitle":"شبكة الكتاب المقدس: متأرجح الشواهد المتقابلة","levelPrefix":"المستوى","skipIntro":"تخطي","replayIntro":"إعادة المقدمة","pauseTitle":"إيقاف مؤقت ودراسة","resume":"متابعة التأرجح","senseBtn":"استشعار","zipBtn":"اندفاع","webBtn":"الشبكة","sourcesBtn":"المصادر","insightDefault":"تأرجح نحو شظية الشاهد المتقابل المتوهجة التالية!","decoyBounce":"شظية تمويه! راجع الدليل:","rescueMsg":"إنقاذ بمظلة الحرير! تمت العودة إلى آخر شظية آمنة.","bombDefused":"تم تغليف قنبلة التشويه وتعطيلها! +75","bombHit":"هزّت قنبلة التشويه خيطك! واصل التأرجح!","chordPatched":"تم وصل الوتر!","chainCompleteTitle":"تم ترميم دائرة الشواهد!","chainCompleteDesc":"لقد نسجت كل شاهد كتابي في دائرة حق لا تنكسر.","nextLevel":"المستوى التالي","replayChain":"إعادة السلسلة","webMapTitle":"خريطة دائرة الشواهد المتقابلة","webMapSub":"66 سفرًا (التكوين ← الرؤيا) — اضغط على أي رابط لقراءة الآية.","packLabel":"حزمة الشبكة","packCore":"8 شبكات أساسية","packChristmas":"التجسد والراعي الصالح","packEndless":"لانهائي (مستوى 9–300+)","seasonLabel":"الموسم الليتورجي","langLabel":"اللغة","themeLabel":"المظهر","soundLabel":"الصوت","logLabel":"الشواهد الموصولة","close":"إغلاق","intro1":"63,779 شاهدًا متقابلاً — قصة واحدة مترابطة","intro2":"منسوجة في دائرة حق لا تنكسر...","intro3":"تحطمت بالهجوم — تأرجح وأصلح الشبكة!","intro4":"نساج بيرية مستعد! صوّب وتأرجح!","controlsHint":"اسحب الحلقة اليسرى للتصويب • اضغط مطولاً على الحلقة اليمنى للتأرجح.","chordsLbl":"الأوتار","bombsLbl":"المعطلة","scrollsLbl":"المخطوطات","noSenseLeft":"نفدت شحنات الاستشعار — عطّل قنبلة!","noZipLeft":"الاندفاع قيد إعادة الشحن!","skip":"تخطي","sense":"استشعار","zip":"اندفاع","webmap":"الشبكة","mode1x":"1x سهل","mode3x":"3x صعب","mode4x":"4x متقن","jump":"اقفز","crawlHint":"اضغط اقفز/أعلى على الخيط للصعود • المس الجدار للتسلق!","popupContinue":"واصل التأرجح 🕸️","connectedTo":"متصل مع","lockedTierMsg":"صِل {parentRef} أولاً!"},"fa":{"appTitle":"تار کتاب مقدس: تاب‌خور ارجاعات متقابل","levelPrefix":"مرحله","skipIntro":"رد کردن","replayIntro":"پخش دوباره مقدمه","pauseTitle":"توقف و مطالعه","resume":"ادامه حرکت","senseBtn":"حسگر","zipBtn":"پرش","webBtn":"تار","sourcesBtn":"منابع","insightDefault":"به سوی قطعه ارجاع متقابل درخشان بعدی تاب بخورید!","decoyBounce":"قطعه فریبنده! سرنخ را ببینید:","rescueMsg":"نجات با چتر ابریشمی! بازگشت به آخرین قطعه امن.","bombDefused":"بمب تحریف پیچیده و خنثی شد! +75","bombHit":"بمب تحریف تار شما را لرزاند! ادامه دهید!","chordPatched":"وتر متصل شد!","chainCompleteTitle":"دایره ارجاعات بازسازی شد!","chainCompleteDesc":"همه آیات را دوباره در یک دایره حقیقت شکست‌ناپذیر بافتید.","nextLevel":"مرحله بعدی","replayChain":"تکرار زنجیره","webMapTitle":"نقشه دایره‌ای ارجاعات متقابل","webMapSub":"۶۶ کتاب (پیدایش ← مکاشفه) — برای خواندن آیه روی هر پیوند بزنید.","packLabel":"بسته تار","packCore":"۸ تار اصلی","packChristmas":"تجسم و شبان نیکو","packEndless":"بی‌پایان (مرحله ۹–۳۰۰+)","seasonLabel":"فصل مذهبی","langLabel":"زبان","themeLabel":"پوسته","soundLabel":"صدا","logLabel":"ارجاعات متصل‌شده","close":"بستن","intro1":"۶۳٬۷۷۹ ارجاع متقابل — یک داستان یکپارچه","intro2":"بافته‌شده در دایره شکست‌ناپذیر حقیقت...","intro3":"در حمله شکسته شد — تاب بخورید و تار را ترمیم کنید!","intro4":"بافنده بِرِیَه آماده است! نشانه بگیرید و تاب بخورید!","controlsHint":"حلقه چپ را بکشید تا نشانه بگیرید • حلقه راست را نگه دارید تا تاب بخورید.","chordsLbl":"وترها","bombsLbl":"خنثی‌شده","scrollsLbl":"طومارها","noSenseLeft":"شارژ حسگر تمام شد — بمبی را خنثی کنید!","noZipLeft":"پرش در حال شارژ مجدد است!","skip":"رد کردن","sense":"حسگر","zip":"پرش","webmap":"تار","mode1x":"1x آسان","mode3x":"3x سخت","mode4x":"4x استاد","jump":"پرش","crawlHint":"روی تار بالا/پرش را نگه دارید • برای بالا رفتن دیوار را لمس کنید!","popupContinue":"ادامه تاب خوردن 🕸️","connectedTo":"متصل به","lockedTierMsg":"ابتدا {parentRef} را وصل کنید!"}};
 
   global.SWS_DATA = {
     BOOKS_66: BOOKS_66,
+    VERSES: VERSES,
+    STAGES: STAGES,
     CORE_CHAINS: CORE_CHAINS,
     DECOY_POOL: DECOY_POOL,
-    ENDLESS_CLUSTERS: ENDLESS_CLUSTERS,
     I18N: I18N,
+    buildStageGraph: buildStageGraph,
     getChainForLevel: getChainForLevel
   };
 })(window);

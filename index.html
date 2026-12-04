@@ -114,12 +114,12 @@
       };
     })();
   </script>
-  <script src="./bda-seasonal-theme.js"></script>
+  <script src="./bda-seasonal-theme.js?v=20261205d"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="./style.css">
+  <link rel="stylesheet" href="./style.css?v=20261205d">
 </head>
 <body>
   <header id="bda-global-nav" aria-hidden="true">
@@ -154,6 +154,11 @@
             <div class="sws-level-row">
               <span class="sws-level-lbl" id="sws-level-lbl">Level 1</span>
               <span class="sws-chain-name" id="sws-chain-name">Christmas &amp; Incarnation Web</span>
+            </div>
+            <div class="sws-depth-pills" id="sws-hud-depth-pills" role="group" aria-label="Cross-reference tree depth">
+              <button type="button" class="sws-depth-pill active" data-depth="1" id="sws-hud-depth-1" aria-pressed="true">1x Easy</button>
+              <button type="button" class="sws-depth-pill" data-depth="3" id="sws-hud-depth-3" aria-pressed="false">3x Hard</button>
+              <button type="button" class="sws-depth-pill" data-depth="4" id="sws-hud-depth-4" aria-pressed="false">4x Master</button>
             </div>
           </div>
 
@@ -226,22 +231,30 @@
           </button>
         </div>
 
-        <!-- Bottom-Right: Glowing Cyan Double-Ring Web Action Button -->
-        <button type="button" class="sws-web-btn" id="sws-web-btn" aria-label="Hold to shoot web and swing, release to launch (Space)">
-          <span class="sws-ring-outer"></span>
-          <span class="sws-ring-inner"></span>
-          <svg class="sws-web-svg" viewBox="0 0 100 100" aria-hidden="true">
-            <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="50" y1="12" x2="50" y2="88"/>
-              <line x1="12" y1="50" x2="88" y2="50"/>
-              <line x1="23" y1="23" x2="77" y2="77"/>
-              <line x1="77" y1="23" x2="23" y2="77"/>
-              <polygon points="50,36 60,40 64,50 60,60 50,64 40,60 36,50 40,40"/>
-              <polygon points="50,23 69,31 77,50 69,69 50,77 31,69 23,50 31,31"/>
-              <polygon points="50,11 77,23 89,50 77,77 50,89 23,77 11,50 23,23"/>
-            </g>
-          </svg>
-        </button>
+        <!-- Bottom-Right: Glowing Cyan Jump + Web Action Cluster -->
+        <div class="sws-right-cluster">
+          <button type="button" class="sws-jump-btn" id="sws-jump-btn" aria-label="Jump, mid-air Web-Boost, or climb up web (W / Up)">
+            <span class="sws-ring-outer"></span>
+            <span class="sws-ring-inner"></span>
+            <span class="sws-jump-arrow" aria-hidden="true">&#11014;</span>
+          </button>
+
+          <button type="button" class="sws-web-btn" id="sws-web-btn" aria-label="Hold to shoot web and swing, release to launch (Space)">
+            <span class="sws-ring-outer"></span>
+            <span class="sws-ring-inner"></span>
+            <svg class="sws-web-svg" viewBox="0 0 100 100" aria-hidden="true">
+              <g fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="50" y1="12" x2="50" y2="88"/>
+                <line x1="12" y1="50" x2="88" y2="50"/>
+                <line x1="23" y1="23" x2="77" y2="77"/>
+                <line x1="77" y1="23" x2="23" y2="77"/>
+                <polygon points="50,36 60,40 64,50 60,60 50,64 40,60 36,50 40,40"/>
+                <polygon points="50,23 69,31 77,50 69,69 50,77 31,69 23,50 31,31"/>
+                <polygon points="50,11 77,23 89,50 77,77 50,89 23,77 11,50 23,23"/>
+              </g>
+            </svg>
+          </button>
+        </div>
       </div>
     </section>
   </main>
@@ -297,12 +310,22 @@
           </div>
         </div>
 
+        <div class="sws-depth-field">
+          <span class="sws-field-lbl" id="lbl-depth-mode">Web Tree Depth</span>
+          <div class="sws-pause-depth-row" id="sws-pause-depth-pills" role="group" aria-label="Web Tree Depth Mode">
+            <button type="button" class="sws-depth-pill active" data-depth="1" id="sws-pause-depth-1" aria-pressed="true">1x Easy</button>
+            <button type="button" class="sws-depth-pill" data-depth="3" id="sws-pause-depth-3" aria-pressed="false">3x Hard</button>
+            <button type="button" class="sws-depth-pill" data-depth="4" id="sws-pause-depth-4" aria-pressed="false">4x Master</button>
+          </div>
+        </div>
+
         <div class="sws-toggles-row">
           <button type="button" id="sws-theme-btn" class="sws-toggle-btn" aria-label="Toggle theme">&#9728;&#65039; <span id="lbl-theme">Theme: Dark</span></button>
           <button type="button" id="sws-sound-btn" class="sws-toggle-btn" aria-pressed="true" aria-label="Toggle sound effects">&#128266; <span id="lbl-sound">SFX: On</span></button>
+          <button type="button" id="sws-autoclose-btn" class="sws-toggle-btn" aria-pressed="false" aria-label="Toggle auto-close verse pop-up">&#9201;&#65039; <span id="lbl-autoclose">Auto-Close Verse Pop-Up (4s): Off</span></button>
         </div>
 
-        <p class="sws-controls-tip" id="lbl-controls-hint">Drag left cyan ring (or WASD/Arrows) to aim &bull; Hold right web ring (or Space) to swing &amp; release to launch!</p>
+        <p class="sws-controls-tip" id="lbl-controls-hint">Drag left ring (or WASD/Arrows) to aim &amp; crawl walls • Tap &#11014; (W/Up) to Jump &amp; Web-Boost • Hold Web (Space) to shoot, swing &amp; reel up onto roofs!</p>
 
         <div class="sws-log-box">
           <h3 id="lbl-log">Patched Cross-References</h3>
@@ -356,16 +379,33 @@
     </div>
   </div>
 
+  <!-- Verse Connection Pop-Up Card -->
+  <div class="sws-modal-backdrop sws-verse-popup-backdrop" id="sws-verse-popup" role="dialog" aria-modal="true" aria-labelledby="sws-vp-title" hidden>
+    <div class="sws-modal sws-verse-card">
+      <div class="sws-vp-head">
+        <div class="sws-vp-kicker" id="sws-vp-kicker">&#128376;&#65039; Tier 2 Connected (1/6)</div>
+        <h2 id="sws-vp-title">Isa 7:14 &#8644; Matt 1:23</h2>
+      </div>
+      <blockquote class="sws-vp-quote" id="sws-vp-quote"></blockquote>
+      <div class="sws-vp-parent" id="sws-vp-parent"></div>
+      <div class="sws-vp-insight" id="sws-vp-insight"></div>
+      <div class="sws-vp-autobar" id="sws-vp-autobar" hidden><span id="sws-vp-autofill"></span></div>
+      <div class="sws-quick-row sws-vp-actions">
+        <button type="button" id="sws-vp-continue" class="sws-primary-btn">Keep Swinging &#128376;&#65039;</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Non-blocking Toast -->
   <div class="sws-toast" id="sws-toast" role="status" aria-live="polite"></div>
 
-  <script src="./data/xref-webs-bsb.js"></script>
-  <script src="./app.js"></script>
-  <script src="./bda-logos-scholarly-bar.js" defer></script>
+  <script src="./data/xref-webs-bsb.js?v=20261205d"></script>
+  <script src="./app.js?v=20261205d"></script>
+  <script src="./bda-logos-scholarly-bar.js?v=20261205d" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261205d').catch(function () {});
       });
     }
   </script>

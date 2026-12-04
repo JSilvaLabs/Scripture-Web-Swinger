@@ -225,6 +225,78 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
   text-overflow: ellipsis;
 }
 
+/* Depth Selector Pills (1x Easy | 3x Hard | 4x Master) */
+.sws-depth-pills {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  margin-top: 1px;
+}
+
+.sws-depth-pill {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  background: var(--sws-hud-bg);
+  color: var(--sws-hud-text);
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.1;
+  padding: 4px 8px;
+  min-height: 26px;
+  white-space: nowrap;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.sws-depth-pill.active {
+  background: linear-gradient(135deg, #06b6d4, #22d3ee);
+  color: #06121e;
+  border-color: #ffffff;
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+}
+
+:root[data-theme="light"] .sws-depth-pill {
+  border-color: rgba(11, 25, 44, 0.3);
+}
+
+:root[data-theme="light"] .sws-depth-pill.active {
+  background: linear-gradient(135deg, #0891b2, #06b6d4);
+  color: #ffffff;
+  border-color: #0B192C;
+}
+
+.sws-depth-field {
+  margin-bottom: 12px;
+}
+
+.sws-field-lbl {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bda-text-muted);
+  margin-bottom: 5px;
+}
+
+.sws-pause-depth-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sws-pause-depth-row .sws-depth-pill {
+  flex: 1 1 90px;
+  min-height: 38px;
+  font-size: 12px;
+  padding: 6px 10px;
+}
+
 /* Compact Collapsible Insight Pill */
 .sws-insight-pill {
   display: inline-flex;
@@ -442,6 +514,70 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
 
 .sws-web-btn.active .sws-ring-outer {
   box-shadow: 0 0 28px rgba(103, 232, 249, 0.95), inset 0 0 20px rgba(103, 232, 249, 0.65);
+}
+
+.sws-right-cluster {
+  pointer-events: none;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+.sws-jump-btn {
+  pointer-events: auto;
+  position: relative;
+  width: clamp(48px, 11vmin, 60px);
+  height: clamp(48px, 11vmin, 60px);
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 50%;
+  background: var(--sws-ring-bg);
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  margin-left: -14px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+}
+
+.sws-jump-btn .sws-ring-outer {
+  border-width: 2.8px;
+}
+
+.sws-jump-btn .sws-ring-inner {
+  inset: 5px;
+  border-width: 1.5px;
+}
+
+.sws-jump-btn.active .sws-ring-outer,
+.sws-jump-btn:active .sws-ring-outer {
+  box-shadow: 0 0 24px rgba(103, 232, 249, 0.95), inset 0 0 16px rgba(103, 232, 249, 0.65);
+}
+
+.sws-jump-arrow {
+  position: relative;
+  z-index: 2;
+  font-size: clamp(20px, 4.5vmin, 26px);
+  font-weight: 900;
+  line-height: 1;
+  color: #ffffff;
+  text-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+  transition: transform 0.12s ease;
+}
+
+.sws-jump-btn.active .sws-jump-arrow,
+.sws-jump-btn:active .sws-jump-arrow {
+  transform: translateY(-2px) scale(0.94);
 }
 
 /* Bottom-Center 3 Circular Badges */
@@ -790,6 +926,99 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
   color: var(--bda-gold);
 }
 
+/* Verse Connection Pop-Up Card */
+.sws-verse-card {
+  width: min(500px, 100%);
+  border: 1.5px solid rgba(34, 211, 238, 0.52);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.68), 0 0 28px rgba(34, 211, 238, 0.18);
+}
+
+.sws-vp-head {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--bda-border);
+  margin-bottom: 12px;
+}
+
+.sws-vp-kicker {
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--sws-cyan);
+  margin-bottom: 4px;
+}
+
+.sws-vp-head h2 {
+  margin: 0;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 1.2rem;
+  color: var(--bda-gold);
+}
+
+.sws-vp-quote {
+  margin: 0 0 10px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  border-inline-start: 3.5px solid var(--bda-gold);
+  background: var(--bda-surface-2);
+  font-family: 'Lora', Georgia, serif;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--bda-text);
+}
+
+.sws-vp-parent {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: rgba(34, 211, 238, 0.08);
+  border: 1px solid rgba(34, 211, 238, 0.28);
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--bda-text-muted);
+  margin-bottom: 10px;
+}
+
+.sws-vp-parent strong {
+  color: var(--bda-text);
+}
+
+.sws-vp-insight {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--bda-text);
+  margin-bottom: 12px;
+}
+
+.sws-vp-autobar {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.sws-vp-autobar[hidden] {
+  display: none;
+}
+
+.sws-vp-autobar > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #06b6d4, #fde68a);
+  transform-origin: left center;
+}
+
+.sws-vp-actions {
+  margin-bottom: 0;
+  justify-content: flex-end;
+}
+
+.sws-vp-actions .sws-primary-btn {
+  width: 100%;
+}
+
 /* Non-blocking Toast */
 .sws-toast {
   position: fixed;
@@ -830,6 +1059,11 @@ a:focus-visible {
   .sws-hud-center {
     max-width: calc(100vw - 126px);
   }
+  .sws-depth-pill {
+    font-size: 9.5px;
+    padding: 3px 6px;
+    min-height: 24px;
+  }
   .sws-controls-dock {
     padding: 0 6px;
     gap: 4px;
@@ -845,6 +1079,9 @@ a:focus-visible {
   .sws-badge-lbl {
     font-size: 8.5px;
   }
+  .sws-jump-btn {
+    margin-left: -6px;
+  }
   .sws-form-grid,
   .sws-webmap-layout {
     grid-template-columns: 1fr;
@@ -855,12 +1092,25 @@ a:focus-visible {
   .sws-hud {
     top: calc(4px + env(safe-area-inset-top, 0px));
   }
+  .sws-depth-pill {
+    font-size: 9.5px;
+    padding: 2px 7px;
+    min-height: 22px;
+  }
   .sws-insight-pill {
     padding: 3px 9px;
     font-size: 10.5px;
   }
   .sws-controls-dock {
     bottom: calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+  .sws-right-cluster {
+    gap: 4px;
+  }
+  .sws-jump-btn {
+    width: 44px;
+    height: 44px;
+    margin-left: -10px;
   }
   .sws-intro-overlay {
     padding-bottom: calc(114px + env(safe-area-inset-bottom, 0px));
