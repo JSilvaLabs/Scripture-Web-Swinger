@@ -717,11 +717,21 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
   flex: 0 0 auto;
 }
 
-.sws-jump-btn {
+.sws-sub-actions {
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+}
+
+.sws-jump-btn,
+.sws-shoot-btn {
   pointer-events: auto;
   position: relative;
-  width: clamp(48px, 11vmin, 60px);
-  height: clamp(48px, 11vmin, 60px);
+  width: clamp(46px, 10.5vmin, 56px);
+  height: clamp(46px, 10.5vmin, 56px);
   min-width: 44px;
   min-height: 44px;
   border-radius: 50%;
@@ -733,25 +743,42 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  align-self: flex-start;
-  margin-left: -14px;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
-.sws-jump-btn .sws-ring-outer {
+.sws-jump-btn .sws-ring-outer,
+.sws-shoot-btn .sws-ring-outer {
   border-width: 2.8px;
 }
 
-.sws-jump-btn .sws-ring-inner {
+.sws-jump-btn .sws-ring-inner,
+.sws-shoot-btn .sws-ring-inner {
   inset: 5px;
   border-width: 1.5px;
 }
 
 .sws-jump-btn.active .sws-ring-outer,
-.sws-jump-btn:active .sws-ring-outer {
+.sws-jump-btn:active .sws-ring-outer,
+.sws-shoot-btn.active .sws-ring-outer,
+.sws-shoot-btn:active .sws-ring-outer {
   box-shadow: 0 0 24px rgba(103, 232, 249, 0.95), inset 0 0 16px rgba(103, 232, 249, 0.65);
+}
+
+.sws-shoot-svg {
+  position: relative;
+  z-index: 2;
+  width: 62%;
+  height: 62%;
+  pointer-events: none;
+  filter: drop-shadow(0 0 6px rgba(34, 211, 238, 0.85));
+  transition: transform 0.12s ease;
+}
+
+.sws-shoot-btn.active .sws-shoot-svg,
+.sws-shoot-btn:active .sws-shoot-svg {
+  transform: scale(0.91);
 }
 
 .sws-jump-arrow {

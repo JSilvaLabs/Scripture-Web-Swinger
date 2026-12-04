@@ -114,12 +114,12 @@
       };
     })();
   </script>
-  <script src="./bda-seasonal-theme.js?v=20261205f"></script>
+  <script src="./bda-seasonal-theme.js?v=20261205g"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="./style.css?v=20261205f">
+  <link rel="stylesheet" href="./style.css?v=20261205g">
 </head>
 <body>
   <header id="bda-global-nav" aria-hidden="true">
@@ -247,13 +247,32 @@
           </button>
         </div>
 
-        <!-- Bottom-Right: Glowing Cyan Jump + Web Action Cluster -->
+        <!-- Bottom-Right: Glowing Cyan Shoot Web Bullet + Jump + Web Swing Cluster -->
         <div class="sws-right-cluster">
-          <button type="button" class="sws-jump-btn" id="sws-jump-btn" aria-label="Jump, mid-air Web-Boost, or climb up web (W / Up)">
-            <span class="sws-ring-outer"></span>
-            <span class="sws-ring-inner"></span>
-            <span class="sws-jump-arrow" aria-hidden="true">&#11014;</span>
-          </button>
+          <div class="sws-sub-actions">
+            <button type="button" class="sws-shoot-btn" id="sws-shoot-btn" aria-label="Shoot Web Bullet to connect verses (J / X / Shift)">
+              <span class="sws-ring-outer"></span>
+              <span class="sws-ring-inner"></span>
+              <svg class="sws-shoot-svg" viewBox="0 0 48 48" aria-hidden="true">
+                <g fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="8" y1="24" x2="27" y2="24"/>
+                  <circle cx="17" cy="24" r="6.5"/>
+                  <line x1="12" y1="19" x2="22" y2="29"/>
+                  <line x1="22" y1="19" x2="12" y2="29"/>
+                  <path d="M28 17l11 7-11 7"/>
+                </g>
+                <circle cx="38" cy="14" r="2.8" fill="#67e8f9"/>
+                <circle cx="42" cy="24" r="3.4" fill="#ffffff"/>
+                <circle cx="38" cy="34" r="2.8" fill="#67e8f9"/>
+              </svg>
+            </button>
+
+            <button type="button" class="sws-jump-btn" id="sws-jump-btn" aria-label="Jump, mid-air Web-Boost, or climb up web (W / Up)">
+              <span class="sws-ring-outer"></span>
+              <span class="sws-ring-inner"></span>
+              <span class="sws-jump-arrow" aria-hidden="true">&#11014;</span>
+            </button>
+          </div>
 
           <button type="button" class="sws-web-btn" id="sws-web-btn" aria-label="Hold to shoot web and swing, release to launch (Space)">
             <span class="sws-ring-outer"></span>
@@ -341,7 +360,7 @@
           <button type="button" id="sws-autoclose-btn" class="sws-toggle-btn" aria-pressed="false" aria-label="Toggle auto-close verse pop-up">&#9201;&#65039; <span id="lbl-autoclose">Auto-Close Verse Pop-Up (4s): Off</span></button>
         </div>
 
-        <p class="sws-controls-tip" id="lbl-controls-hint">Drag left ring (or WASD/Arrows) to aim &amp; crawl walls • Tap &#11014; (W/Up) to Jump &amp; Web-Boost • Hold Web (Space) to shoot, swing &amp; reel up onto roofs!</p>
+        <p class="sws-controls-tip" id="lbl-controls-hint">Shoot Web Bullets (J/X or tap building), Crawl walls (Up/Down on any building), or Land on roofs &amp; cars to connect verses! Hold Web (Space) to swing.</p>
 
         <div class="sws-log-box">
           <h3 id="lbl-log">Patched Cross-References</h3>
@@ -415,13 +434,13 @@
   <!-- Non-blocking Toast -->
   <div class="sws-toast" id="sws-toast" role="status" aria-live="polite"></div>
 
-  <script src="./data/xref-webs-bsb.js?v=20261205f"></script>
-  <script src="./app.js?v=20261205f"></script>
-  <script src="./bda-logos-scholarly-bar.js?v=20261205f" defer></script>
+  <script src="./data/xref-webs-bsb.js?v=20261205g"></script>
+  <script src="./app.js?v=20261205g"></script>
+  <script src="./bda-logos-scholarly-bar.js?v=20261205g" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261205f').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261205g').catch(function () {});
       });
     }
   </script>

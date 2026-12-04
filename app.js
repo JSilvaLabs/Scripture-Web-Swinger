@@ -21,7 +21,7 @@
     mode3x: '3x Hard',
     mode4x: '4x Master',
     jump: 'Jump',
-    crawlHint: 'Tap any building to Web-Zip • Hold Jump/Up on web to reel up!',
+    crawlHint: 'Shoot Web Bullets (J/X or tap building) • Crawl walls (Up/Down) • Land on roofs & cars!',
     popupContinue: 'Keep Swinging 🕸️',
     connectedTo: 'Connected',
     lockedTierMsg: 'Connect {parentRef} first!',
@@ -85,6 +85,7 @@
     joyLine: document.getElementById('sws-joy-line'),
     joyHead: document.getElementById('sws-joy-head'),
     jumpBtn: document.getElementById('sws-jump-btn'),
+    shootBtn: document.getElementById('sws-shoot-btn'),
     webBtn: document.getElementById('sws-web-btn'),
     senseBtn: document.getElementById('sws-sense-btn'),
     senseCount: document.getElementById('sws-sense-count'),
@@ -272,6 +273,9 @@
     if (kind === 'thwip') {
       tone(920, 260, 0.09, 'triangle', 0.14, 0);
       tone(1420, 620, 0.06, 'sine', 0.08, 0.02);
+    } else if (kind === 'bullet') {
+      tone(680, 1320, 0.08, 'triangle', 0.13, 0);
+      tone(1040, 1760, 0.06, 'sine', 0.08, 0.015);
     } else if (kind === 'jump') {
       tone(320, 640, 0.11, 'sine', 0.11, 0);
     } else if (kind === 'chime') {
@@ -356,6 +360,9 @@
   var chainShards = [];
   var patchedChords = [];
   var patchBeams = [];
+  var webBullets = [];
+  var webSplats = [];
+  var landingRings = [];
   var skyBeams = [];
   var chordSparks = [];
   var skyHooks = [];
@@ -368,6 +375,7 @@
   var clouds = [];
   var citySpireCache = [];
   var streetDecor = [];
+  var shootCooldown = 0;
 
   var bombsDefused = 0;
   var scrollsEarned = 0;
@@ -445,6 +453,10 @@
     aimAngle: -0.45,
     webHeld: false,
     webPointerId: null,
+    webHoldTime: 0,
+    webConnectedDuringHold: false,
+    shootHeld: false,
+    shootPointerId: null,
     jumpHeld: false,
     jumpPointerId: null,
     jumpHoldTime: 0,
@@ -652,7 +664,11 @@
     chainShards = [];
     patchedChords = [];
     patchBeams = [];
+    webBullets = [];
+    webSplats = [];
+    landingRings = [];
     skyBeams = [];
+    shootCooldown = 0;
     chordSparks = [];
     skyHooks = [];
     skyMotes = [];
@@ -1190,7 +1206,30 @@
     lastFrameMs = performance.now();
   }
 
-  // Connect Node (via Shoot, Land, Crawl, or Zip) — ZERO Mid-Game Stopping!
+  function creditOrHintProp(prop, triggerKind) {
+    if (!prop || prop.isSkyHook) return false;
+    if (prop.isDecoy) {
+      prop.inspected = true;
+      if ((prop.hintCooldown || 0) <= 0) {
+        prop.hintCooldown = 1.3;
+        playSfx('bounce');
+        showToast(t('decoyBounce') + ' ' + (prop.decoyHint || ''), 2800);
+      }
+      return false;
+    }
+    if (prop.connected) return false;
+    if (prop.unlocked) {
+      return connectNode(prop, triggerKind);
+    }
+    if ((prop.hintCooldown || 0) <= 0) {
+      prop.hintCooldown = 1.3;
+      var pRef = prop.parentRef || (prop.parentNode && prop.parentNode.ref) || currentStage.rootRef;
+      showToast(t('lockedTierMsg', { parentRef: pRef }), 2200);
+    }
+    return false;
+  }
+
+  // Connect Node (via Web Bullet, Crawl, Land, Swing, or Zip) — ZERO Mid-Game Stopping!
   function connectNode(sh, triggerKind) {
     if (!sh || sh.isDecoy || sh.connected) return false;
     if (!sh.unlocked) {
@@ -1236,8 +1275,18 @@
     praiseIdx += 1;
 
     var pRef = sh.parentRef || (sh.parentNode && sh.parentNode.ref) || currentStage.rootRef;
+    var methodMap = {
+      bullet: 'WEB SHOT!',
+      shoot: 'WEB SHOT!',
+      crawl: 'WALL CRAWL!',
+      land: 'LANDED!',
+      zip: 'WEB ZIP!',
+      swing: 'SWING LINK!'
+    };
+    var methodTag = methodMap[triggerKind] || '';
     skyVerseCard = {
       praise: praise,
+      methodTag: methodTag,
       ref: sh.ref,
       parentRef: pRef,
       linkLabel: pRef + ' \u21C4 ' + sh.ref,
@@ -1255,7 +1304,7 @@
     addPopup(
       sh.x,
       sh.topY - 34,
-      praise.toUpperCase() + ' +' + pts + (mult > 1 ? ' (x' + mult + ')' : ''),
+      (methodTag ? methodTag + ' ' : '') + praise.toUpperCase() + ' +' + pts + (mult > 1 ? ' (x' + mult + ')' : ''),
       '#fde68a',
       1.32
     );
@@ -1326,15 +1375,17 @@
     hero.vx = 0;
     hero.vy = 0;
     hero.airJumpsLeft = 1;
+    landingRings.push({
+      x: hero.x,
+      y: prop.topY,
+      r: 8,
+      maxR: 54,
+      life: 0.42,
+      maxLife: 0.42,
+      color: prop.connected ? '#67e8f9' : '#fde68a'
+    });
 
-    if (!prop.connected) {
-      if (prop.unlocked) {
-        connectNode(prop, 'land');
-      } else {
-        var pRef = prop.parentRef || (prop.parentNode && prop.parentNode.ref) || currentStage.rootRef;
-        showToast(t('lockedTierMsg', { parentRef: pRef }), 2200);
-      }
-    }
+    creditOrHintProp(prop, 'land');
 
     // Bouncy shop awnings launch Spider-Hero skyward!
     if (prop.propKind === 'shop') {
@@ -1365,11 +1416,11 @@
     }
 
     if (hero.wallClimb) {
-      var side = hero.wallClimb.side;
+      var pushDir = Math.abs(input.joyX) > 0.2 ? (input.joyX > 0 ? 1 : -1) : hero.facing;
       hero.wallClimb = null;
-      hero.vx = side * 280;
+      hero.vx = pushDir * 260;
       hero.vy = -590;
-      hero.facing = side;
+      hero.facing = pushDir;
       hero.airJumpsLeft = 1;
       playSfx('jump');
       spawnParticles(hero.x, hero.y, '#22d3ee', 10, 160);
@@ -1466,12 +1517,130 @@
     saveState();
   }
 
+  function engageBuildingCrawl(sh, startX, startY) {
+    if (!sh || !sh.crawlable) return false;
+    swing.active = false;
+    swing.anchor = null;
+    input.webHeld = false;
+    if (els.webBtn) els.webBtn.classList.remove('active');
+    hero.groundedProp = null;
+    hero.onStreet = false;
+    hero.zipping = false;
+    hero.parachute = false;
+    hero.wallClimb = { prop: sh };
+    hero.x = Math.max(sh.leftX - 10, Math.min(sh.rightX + 10, startX));
+    hero.y = Math.max(sh.topY - 2, Math.min(STREET_Y - 26, startY));
+    hero.vx = 0;
+    hero.vy = 0;
+    hero.airJumpsLeft = 1;
+    creditOrHintProp(sh, 'crawl');
+    return true;
+  }
+
+  function fireWebBullet(targetWorldX, targetWorldY) {
+    if (shootCooldown > 0 || introActive || paused || levelComplete) return false;
+    shootCooldown = 0.14;
+    dismissStageStart();
+    ensureAudio();
+
+    var sx = hero.x + hero.facing * 12;
+    var sy = hero.y - 10;
+    var ang;
+
+    if (typeof targetWorldX === 'number' && typeof targetWorldY === 'number' && isFinite(targetWorldX) && isFinite(targetWorldY)) {
+      ang = Math.atan2(targetWorldY - sy, targetWorldX - sx);
+      hero.facing = targetWorldX >= hero.x ? 1 : -1;
+    } else if (Math.hypot(input.joyX, input.joyY) > 0.22) {
+      ang = Math.atan2(input.joyY, input.joyX);
+      var bestSnapAngle = ang;
+      var bestSnapScore = Infinity;
+      for (var si = 0; si < shards.length; si++) {
+        var sObj = shards[si];
+        if (sObj.isDecoy || sObj.connected || !sObj.unlocked) continue;
+        var ty = Math.min(sObj.y, sObj.topY + 26);
+        var distS = Math.hypot(sObj.x - sx, ty - sy);
+        if (distS > 560) continue;
+        var candAng = Math.atan2(ty - sy, sObj.x - sx);
+        var diff = Math.abs(Math.atan2(Math.sin(candAng - ang), Math.cos(candAng - ang)));
+        if (diff <= 0.42 && distS + diff * 220 < bestSnapScore) {
+          bestSnapScore = distS + diff * 220;
+          bestSnapAngle = candAng;
+        }
+      }
+      for (var bi = 0; bi < bombs.length; bi++) {
+        var bObj = bombs[bi];
+        if (bObj.defused) continue;
+        var distB = Math.hypot(bObj.x - sx, bObj.y - sy);
+        if (distB > 540) continue;
+        var candBAng = Math.atan2(bObj.y - sy, bObj.x - sx);
+        var diffB = Math.abs(Math.atan2(Math.sin(candBAng - ang), Math.cos(candBAng - ang)));
+        if (diffB <= 0.42 && distB + diffB * 220 < bestSnapScore) {
+          bestSnapScore = distB + diffB * 220;
+          bestSnapAngle = candBAng;
+        }
+      }
+      ang = bestSnapAngle;
+    } else {
+      var bestTarget = null;
+      var bestScore = Infinity;
+      for (var sj = 0; sj < shards.length; sj++) {
+        var shItem = shards[sj];
+        if (shItem.isDecoy || shItem.connected || !shItem.unlocked) continue;
+        var aimY = Math.min(shItem.y, shItem.topY + 24);
+        var dSh = Math.hypot(shItem.x - sx, aimY - sy);
+        if (dSh > 620) continue;
+        var inFront = (shItem.x - sx) * hero.facing >= -40;
+        var sc = inFront ? dSh * 0.45 : dSh;
+        if ((inFront || dSh <= 300) && sc < bestScore) {
+          bestScore = sc;
+          bestTarget = { x: shItem.x, y: aimY };
+        }
+      }
+      for (var bj = 0; bj < bombs.length; bj++) {
+        var bmItem = bombs[bj];
+        if (bmItem.defused) continue;
+        var dBm = Math.hypot(bmItem.x - sx, bmItem.y - sy);
+        if (dBm > 540) continue;
+        var frontBm = (bmItem.x - sx) * hero.facing >= -30;
+        var scBm = frontBm ? dBm * 0.5 : dBm;
+        if ((frontBm || dBm <= 260) && scBm < bestScore) {
+          bestScore = scBm;
+          bestTarget = { x: bmItem.x, y: bmItem.y };
+        }
+      }
+      if (bestTarget) {
+        ang = Math.atan2(bestTarget.y - sy, bestTarget.x - sx);
+      } else {
+        ang = hero.facing === 1 ? -0.1 : Math.PI + 0.1;
+      }
+    }
+
+    var spd = 960;
+    webBullets.push({
+      x: sx,
+      y: sy,
+      prevX: sx,
+      prevY: sy,
+      vx: Math.cos(ang) * spd,
+      vy: Math.sin(ang) * spd,
+      r: 7.5,
+      life: 1.35,
+      maxLife: 1.35,
+      trail: [{ x: sx, y: sy }]
+    });
+    spawnParticles(sx, sy, '#67e8f9', 6, 130);
+    playSfx('bullet');
+    return true;
+  }
+
   // Grapple / Web Action — Non-Blocking! Shooting an unlocked node connects AND launches/latches swing!
   function beginWebAction() {
     if (introActive || paused || levelComplete) return;
     dismissStageStart();
     ensureAudio();
     input.webHeld = true;
+    input.webHoldTime = 0;
+    input.webConnectedDuringHold = false;
     els.webBtn.classList.add('active');
 
     var target = findAimedTarget();
@@ -1497,6 +1666,7 @@
 
     var sh = target.obj;
     if (!sh.isDecoy && sh.unlocked && !sh.connected) {
+      input.webConnectedDuringHold = true;
       connectNode(sh, 'shoot');
       // Never kill momentum: latch overhead swing onto sh if above hero, or nearest sky-hook ahead!
       var swingAnchor = (sh.y < hero.y - 24) ? sh : (findBestOverheadHook(sh.x >= hero.x ? 1 : -1) || sh);
@@ -1523,9 +1693,18 @@
   }
 
   function releaseWebAction() {
+    var heldTime = input.webHoldTime;
+    var connectedHere = input.webConnectedDuringHold;
     input.webHeld = false;
+    input.webHoldTime = 0;
+    input.webConnectedDuringHold = false;
     els.webBtn.classList.remove('active');
-    if (!swing.active) return;
+    if (!swing.active) {
+      if (heldTime > 0 && heldTime < 0.17 && !connectedHere && !introActive && !paused && !levelComplete) {
+        fireWebBullet();
+      }
+      return;
+    }
 
     var tangV = swing.omega * swing.len;
     hero.vx = tangV * Math.cos(swing.phi) * 1.18;
@@ -1550,6 +1729,9 @@
     hero.airJumpsLeft = 1;
     swing.active = false;
     swing.anchor = null;
+    if (heldTime > 0 && heldTime < 0.16 && !connectedHere && !(risingArc && speed > 175)) {
+      fireWebBullet();
+    }
   }
 
   // Abilities: Sense, Zip, Web Map
@@ -1722,6 +1904,11 @@
     }
 
     if (input.jumpHeld) input.jumpHoldTime += dt;
+    if (input.webHeld) input.webHoldTime += dt;
+    if (shootCooldown > 0) shootCooldown = Math.max(0, shootCooldown - dt);
+    if (input.shootHeld && shootCooldown <= 0) {
+      fireWebBullet();
+    }
     if (hero.coyoteTimer > 0) hero.coyoteTimer = Math.max(0, hero.coyoteTimer - dt);
     if (hero.somersaultTimer > 0) hero.somersaultTimer = Math.max(0, hero.somersaultTimer - dt);
 
@@ -1766,6 +1953,7 @@
       var pr = shards[shIdx];
       if (pr.celebrateTimer > 0) pr.celebrateTimer = Math.max(0, pr.celebrateTimer - dt);
       if (pr.awningBounce > 0) pr.awningBounce = Math.max(0, pr.awningBounce - dt);
+      if (pr.hintCooldown > 0) pr.hintCooldown = Math.max(0, pr.hintCooldown - dt);
       if (pr.patrolRange > 0 && pr.patrolVx !== 0) {
         var deltaX = pr.patrolVx * dt;
         pr.x += deltaX;
@@ -1856,36 +2044,49 @@
         if (Math.abs(hero.vx) > 15) hero.facing = hero.vx >= 0 ? 1 : -1;
       }
     } else if (hero.wallClimb) {
-      // Wall-Crawling up/down building facade
+      // Omni-Building 2D Facade Wall-Crawl (Climb Up/Down + Crawl Left/Right Across Building!)
       var wc = hero.wallClimb;
       var wp = wc.prop;
       var climbDir = 0;
       if (input.joyY < -0.15 || input.keys.KeyW || input.keys.ArrowUp) climbDir = -1;
       else if (input.joyY > 0.15 || input.keys.KeyS || input.keys.ArrowDown) climbDir = 1;
+      var sideDir = Math.abs(input.joyX) > 0.15 ? input.joyX : 0;
 
-      hero.x = wc.side === -1 ? wp.leftX - 13 : wp.rightX + 13;
-      hero.facing = wc.side === -1 ? 1 : -1;
       hero.vx = 0;
       hero.vy = 0;
-
+      if (sideDir !== 0) {
+        hero.facing = sideDir > 0 ? 1 : -1;
+        hero.x += sideDir * 220 * dt;
+      }
       if (climbDir !== 0) {
-        hero.y += climbDir * 235 * dt;
-        hero.walkPhase += dt * 11;
+        hero.y += climbDir * 245 * dt;
+      }
+      if (climbDir !== 0 || sideDir !== 0) {
+        hero.walkPhase += dt * 12;
+      }
+
+      // Immediate credit while crawling anywhere on the unlocked building facade
+      if (!wp.isDecoy && wp.unlocked && !wp.connected) {
+        creditOrHintProp(wp, 'crawl');
       }
 
       if (hero.y <= wp.topY - 10) {
         hero.wallClimb = null;
-        hero.x = wc.side === -1 ? wp.leftX + 18 : wp.rightX - 18;
+        hero.x = Math.max(wp.leftX + 12, Math.min(wp.rightX - 12, hero.x));
         perchOnProp(wp);
       } else if (hero.y >= STREET_Y - 24) {
         hero.wallClimb = null;
         hero.onStreet = true;
         hero.y = STREET_Y - 24;
         hero.airJumpsLeft = 1;
-      } else if ((wc.side === -1 && input.joyX < -0.6) || (wc.side === 1 && input.joyX > 0.6)) {
+      } else if ((hero.x <= wp.leftX - 13 && input.joyX < -0.35) || (hero.x >= wp.rightX + 13 && input.joyX > 0.35)) {
         hero.wallClimb = null;
         hero.vx = input.joyX * 195;
+        hero.coyoteTimer = 0.16;
+        hero.airJumpsLeft = 1;
         hero.facing = input.joyX >= 0 ? 1 : -1;
+      } else {
+        hero.x = Math.max(wp.leftX - 12, Math.min(wp.rightX + 12, hero.x));
       }
     } else if (hero.groundedProp) {
       var gp = hero.groundedProp;
@@ -1897,7 +2098,9 @@
         hero.walkPhase += dt * 12;
       }
       hero.y = gp.topY - 24;
-      if (hero.x < gp.leftX - 12 || hero.x > gp.rightX + 12) {
+      if (gp.crawlable && (input.joyY > 0.35 || input.keys.KeyS || input.keys.ArrowDown)) {
+        engageBuildingCrawl(gp, hero.x, gp.topY + 12);
+      } else if (hero.x < gp.leftX - 12 || hero.x > gp.rightX + 12) {
         hero.groundedProp = null;
         hero.coyoteTimer = 0.14;
       }
@@ -1910,6 +2113,20 @@
         hero.walkPhase += dt * 13;
       }
       hero.y = STREET_Y - 24;
+
+      var wantStreetCrawl = input.joyY < -0.22 || input.keys.KeyW || input.keys.ArrowUp;
+      for (var stIdx = 0; stIdx < shards.length; stIdx++) {
+        var stProp = shards[stIdx];
+        if (wantStreetCrawl && stProp.crawlable && hero.x >= stProp.leftX - 16 && hero.x <= stProp.rightX + 16) {
+          engageBuildingCrawl(stProp, hero.x, STREET_Y - 30);
+          break;
+        }
+        if (stProp.isVehicle && !stProp.isDecoy && stProp.unlocked && !stProp.connected &&
+            hero.x >= stProp.leftX - 10 && hero.x <= stProp.rightX + 10) {
+          perchOnProp(stProp);
+          break;
+        }
+      }
     } else {
       // Airborne Ballistic Flight
       hero.vy += GRAVITY * dt;
@@ -1926,41 +2143,39 @@
     if (hero.x < worldBounds.minX) { hero.x = worldBounds.minX; hero.vx = Math.abs(hero.vx) * 0.5; }
     if (hero.x > worldBounds.maxX) { hero.x = worldBounds.maxX; hero.vx = -Math.abs(hero.vx) * 0.5; }
 
-    // Cityscape Collision: Rooftops, Magnetic Ledge Perch, Cars, Wall-Crawl & Sidewalk/Street
+    // Cityscape Collision: Rooftops, Magnetic Ledge Perch, Vehicles, Omni-Building Crawl, Swing Touchdown & Sidewalk/Street
     if (!hero.parachute && !hero.zipping && !hero.groundedProp && !hero.onStreet && !hero.wallClimb) {
       for (var i = 0; i < shards.length; i++) {
         var sh = shards[i];
 
-        if (swing.active && !sh.isDecoy && sh.unlocked && !sh.connected && Math.hypot(hero.x - sh.x, hero.y - sh.y) < 46) {
-          connectNode(sh, 'swing');
-          break;
+        if (swing.active && !sh.isDecoy && sh.unlocked && !sh.connected) {
+          if (hero.x >= sh.leftX - 18 && hero.x <= sh.rightX + 18 &&
+              hero.y + 24 >= sh.topY - 12 && hero.y <= sh.topY + 32) {
+            connectNode(sh, 'land');
+            break;
+          }
+          if (Math.hypot(hero.x - sh.x, hero.y - sh.y) < 52 ||
+              (hero.x >= sh.leftX - 10 && hero.x <= sh.rightX + 10 && hero.y >= sh.topY - 24 && hero.y <= sh.bottomY)) {
+            connectNode(sh, 'swing');
+            break;
+          }
         }
 
-        // Magnetic Ledge Perch / Rooftop / Vehicle Hood Landing
-        if (!swing.active && hero.vy >= 0 && hero.x >= sh.leftX - 18 && hero.x <= sh.rightX + 18 &&
-            prevHeroY + 24 <= sh.topY + 22 && hero.y + 24 >= sh.topY - 6) {
+        // Generous Magnetic Ledge Perch / Rooftop / Vehicle Hood Landing
+        if (!swing.active && hero.vy >= -25 && hero.x >= sh.leftX - 22 && hero.x <= sh.rightX + 22 &&
+            prevHeroY + 24 <= sh.topY + 32 && hero.y + 24 >= sh.topY - 14) {
           perchOnProp(sh);
           break;
         }
 
-        // Building / House Wall-Crawl Engagement
+        // Omni-Building Facade & Side Wall Crawl Engagement
         if (!swing.active && sh.crawlable && hero.y > sh.topY + 4 && hero.y < STREET_Y - 12) {
-          if (Math.abs(hero.x - (sh.leftX - 12)) < 16 && (hero.vx > 8 || input.joyX > 0.25)) {
-            hero.wallClimb = { prop: sh, side: -1 };
-            hero.x = sh.leftX - 13;
-            hero.vx = 0;
-            hero.vy = 0;
-            hero.facing = 1;
-            hero.airJumpsLeft = 1;
-            break;
-          }
-          if (Math.abs(hero.x - (sh.rightX + 12)) < 16 && (hero.vx < -8 || input.joyX < -0.25)) {
-            hero.wallClimb = { prop: sh, side: 1 };
-            hero.x = sh.rightX + 13;
-            hero.vx = 0;
-            hero.vy = 0;
-            hero.facing = -1;
-            hero.airJumpsLeft = 1;
+          var grabLeft = Math.abs(hero.x - (sh.leftX - 10)) < 18 && (hero.vx > 5 || input.joyX > 0.2);
+          var grabRight = Math.abs(hero.x - (sh.rightX + 10)) < 18 && (hero.vx < -5 || input.joyX < -0.2);
+          var wantFacadeCrawl = hero.x >= sh.leftX - 12 && hero.x <= sh.rightX + 12 &&
+            (Math.abs(input.joyY) > 0.22 || input.keys.KeyW || input.keys.KeyS || input.keys.ArrowUp || input.keys.ArrowDown);
+          if (grabLeft || grabRight || wantFacadeCrawl) {
+            engageBuildingCrawl(sh, hero.x, hero.y);
             break;
           }
         }
@@ -2055,6 +2270,102 @@
       } else if (Math.abs(bm.x - hero.x) > viewW * 1.4) {
         bombs.splice(b, 1);
       }
+    }
+
+    // Web Bullets Update & Sweep Hit-Test (against Bombs & City Props)
+    for (var wb = webBullets.length - 1; wb >= 0; wb--) {
+      var bul = webBullets[wb];
+      bul.prevX = bul.x;
+      bul.prevY = bul.y;
+      bul.life -= dt;
+      if (bul.life <= 0) {
+        webBullets.splice(wb, 1);
+        continue;
+      }
+
+      // Gentle magnetic steer toward close unlocked shard or bomb
+      var steerTarget = null;
+      var minSteerDist = 96;
+      for (var stS = 0; stS < shards.length; stS++) {
+        var stCand = shards[stS];
+        if (stCand.isDecoy || stCand.connected || !stCand.unlocked) continue;
+        var sDist = Math.hypot(stCand.x - bul.x, Math.min(stCand.y, stCand.topY + 24) - bul.y);
+        if (sDist < minSteerDist) {
+          minSteerDist = sDist;
+          steerTarget = { x: stCand.x, y: Math.min(stCand.y, stCand.topY + 24) };
+        }
+      }
+      for (var stB = 0; stB < bombs.length; stB++) {
+        var bCand = bombs[stB];
+        if (bCand.defused) continue;
+        var bDist = Math.hypot(bCand.x - bul.x, bCand.y - bul.y);
+        if (bDist < 84 && bDist < minSteerDist) {
+          minSteerDist = bDist;
+          steerTarget = { x: bCand.x, y: bCand.y };
+        }
+      }
+      if (steerTarget) {
+        var curAng = Math.atan2(bul.vy, bul.vx);
+        var tgtAng = Math.atan2(steerTarget.y - bul.y, steerTarget.x - bul.x);
+        var deltaA = Math.atan2(Math.sin(tgtAng - curAng), Math.cos(tgtAng - curAng));
+        var newAng = curAng + Math.max(-5.2 * dt, Math.min(5.2 * dt, deltaA));
+        var bSpd = Math.hypot(bul.vx, bul.vy) || 960;
+        bul.vx = Math.cos(newAng) * bSpd;
+        bul.vy = Math.sin(newAng) * bSpd;
+      }
+
+      bul.x += bul.vx * dt;
+      bul.y += bul.vy * dt;
+      bul.trail.push({ x: bul.x, y: bul.y });
+      if (bul.trail.length > 9) bul.trail.shift();
+
+      var bulletHit = false;
+      for (var sub = 1; sub <= 3 && !bulletHit; sub++) {
+        var frac = sub / 3;
+        var sx = bul.prevX + (bul.x - bul.prevX) * frac;
+        var sy = bul.prevY + (bul.y - bul.prevY) * frac;
+
+        for (var hb = 0; hb < bombs.length; hb++) {
+          var hbm = bombs[hb];
+          if (!hbm.defused && Math.hypot(sx - hbm.x, sy - hbm.y) <= hbm.r + 16) {
+            snatchBomb(hbm);
+            bulletHit = true;
+            break;
+          }
+        }
+        if (bulletHit) break;
+
+        for (var hs = 0; hs < shards.length; hs++) {
+          var hsh = shards[hs];
+          if (sx >= hsh.leftX - 12 && sx <= hsh.rightX + 12 &&
+              sy >= hsh.topY - 38 && sy <= hsh.bottomY + 8) {
+            webSplats.push({
+              prop: hsh,
+              ox: sx - hsh.x,
+              oy: sy - hsh.topY,
+              r: 13 + (hs % 4),
+              life: 4.5,
+              maxLife: 4.5
+            });
+            spawnParticles(sx, sy, '#e0f2fe', 10, 175);
+            creditOrHintProp(hsh, 'bullet');
+            bulletHit = true;
+            break;
+          }
+        }
+      }
+      if (bulletHit || bul.y > STREET_Y + 60 || bul.y < -280) {
+        webBullets.splice(wb, 1);
+      }
+    }
+
+    for (var ws = webSplats.length - 1; ws >= 0; ws--) {
+      webSplats[ws].life -= dt;
+      if (webSplats[ws].life <= 0) webSplats.splice(ws, 1);
+    }
+    for (var lr = landingRings.length - 1; lr >= 0; lr--) {
+      landingRings[lr].life -= dt;
+      if (landingRings[lr].life <= 0) landingRings.splice(lr, 1);
     }
 
     // Beams & Chord Sparks Decay
@@ -2259,7 +2570,8 @@
 
     wCtx.fillStyle = pal.isLight ? '#9A6B16' : '#fde68a';
     wCtx.font = '800 12.5px Inter, sans-serif';
-    wCtx.fillText(skyVerseCard.linkLabel, cx, topY + 34);
+    var skyHeader = (skyVerseCard.methodTag ? skyVerseCard.methodTag + ' \u00B7 ' : '') + skyVerseCard.linkLabel;
+    wCtx.fillText(skyHeader, cx, topY + 34);
 
     // Full Readable BSB Verse Text
     var textY = topY + 54;
@@ -2662,6 +2974,79 @@
       wCtx.moveTo(hero.x + hero.facing * 5, hero.y - 6);
       wCtx.lineTo(swing.anchor.x, swing.anchor.y);
       wCtx.stroke();
+    }
+
+    for (var ws = 0; ws < webSplats.length; ws++) {
+      var spl = webSplats[ws];
+      var sa = Math.min(1, spl.life / 1.1);
+      var spx = spl.prop.x + spl.ox;
+      var spy = spl.prop.topY + spl.oy;
+      wCtx.save();
+      wCtx.globalAlpha = sa * 0.9;
+      wCtx.strokeStyle = '#e0f2fe';
+      wCtx.lineWidth = 1.5;
+      for (var spkIdx = 0; spkIdx < 6; spkIdx++) {
+        var spkAng = (spkIdx * Math.PI) / 3;
+        wCtx.beginPath();
+        wCtx.moveTo(spx, spy);
+        wCtx.lineTo(spx + Math.cos(spkAng) * spl.r, spy + Math.sin(spkAng) * spl.r);
+        wCtx.stroke();
+      }
+      wCtx.beginPath();
+      wCtx.arc(spx, spy, spl.r * 0.55, 0, Math.PI * 2);
+      wCtx.stroke();
+      wCtx.restore();
+    }
+
+    for (var lr = 0; lr < landingRings.length; lr++) {
+      var lring = landingRings[lr];
+      var lprog = 1 - Math.max(0, lring.life / lring.maxLife);
+      var lrad = lring.r + (lring.maxR - lring.r) * lprog;
+      fCtx.save();
+      fCtx.globalAlpha = (1 - lprog) * 0.85;
+      fCtx.strokeStyle = lring.color || '#fde68a';
+      fCtx.lineWidth = 3 * (1 - lprog * 0.5);
+      fCtx.beginPath();
+      fCtx.ellipse(lring.x, lring.y, lrad, lrad * 0.34, 0, 0, Math.PI * 2);
+      fCtx.stroke();
+      fCtx.restore();
+    }
+
+    for (var wbIdx = 0; wbIdx < webBullets.length; wbIdx++) {
+      var bDraw = webBullets[wbIdx];
+      if (bDraw.trail.length > 1) {
+        gCtx.save();
+        gCtx.strokeStyle = 'rgba(34, 211, 238, 0.72)';
+        gCtx.lineWidth = 4;
+        gCtx.lineCap = 'round';
+        gCtx.beginPath();
+        gCtx.moveTo(bDraw.trail[0].x, bDraw.trail[0].y);
+        for (var ti = 1; ti < bDraw.trail.length; ti++) {
+          gCtx.lineTo(bDraw.trail[ti].x, bDraw.trail[ti].y);
+        }
+        gCtx.stroke();
+        gCtx.restore();
+      }
+
+      gCtx.fillStyle = 'rgba(34, 211, 238, 0.62)';
+      gCtx.beginPath();
+      gCtx.arc(bDraw.x, bDraw.y, bDraw.r + 5, 0, Math.PI * 2);
+      gCtx.fill();
+
+      wCtx.save();
+      wCtx.fillStyle = '#ffffff';
+      wCtx.beginPath();
+      wCtx.arc(bDraw.x, bDraw.y, bDraw.r, 0, Math.PI * 2);
+      wCtx.fill();
+      wCtx.strokeStyle = '#22d3ee';
+      wCtx.lineWidth = 1.8;
+      wCtx.beginPath();
+      wCtx.moveTo(bDraw.x - bDraw.r, bDraw.y);
+      wCtx.lineTo(bDraw.x + bDraw.r, bDraw.y);
+      wCtx.moveTo(bDraw.x, bDraw.y - bDraw.r);
+      wCtx.lineTo(bDraw.x, bDraw.y + bDraw.r);
+      wCtx.stroke();
+      wCtx.restore();
     }
 
     // 10. Berean Web-Weaver Hero (with Golden Flow Trail)
@@ -3335,6 +3720,12 @@
       wCtx.lineTo(-12, 16);
       wCtx.moveTo(4, 6);
       wCtx.lineTo(12, 12);
+    } else if (pose === 'crawl') {
+      wCtx.lineTo(-13, 12 + stride * 0.45);
+      wCtx.lineTo(-17, 19 + stride * 0.35);
+      wCtx.moveTo(4, 6);
+      wCtx.lineTo(13, 12 - stride * 0.45);
+      wCtx.lineTo(17, 19 - stride * 0.35);
     } else if (pose === 'zip') {
       wCtx.lineTo(-14, 10);
       wCtx.moveTo(4, 6);
@@ -3359,6 +3750,11 @@
       wCtx.lineTo(-15, 22);
       wCtx.moveTo(12, 12);
       wCtx.lineTo(16, 20);
+    } else if (pose === 'crawl') {
+      wCtx.moveTo(-17, 19 + stride * 0.35);
+      wCtx.lineTo(-20, 22 + stride * 0.35);
+      wCtx.moveTo(17, 19 - stride * 0.35);
+      wCtx.lineTo(20, 22 - stride * 0.35);
     } else if (pose === 'zip') {
       wCtx.moveTo(-14, 10);
       wCtx.lineTo(-19, 12);
@@ -3392,10 +3788,16 @@
     wCtx.lineWidth = 5.5;
     wCtx.beginPath();
     wCtx.moveTo(4, -5 + crouchY);
-    if (pose === 'swing' || pose === 'crawl' || pose === 'zip') {
+    if (pose === 'swing' || pose === 'zip') {
       wCtx.lineTo(16, -16 + crouchY);
       wCtx.moveTo(-5, -5 + crouchY);
       wCtx.lineTo(-14, 4 + crouchY);
+    } else if (pose === 'crawl') {
+      wCtx.lineTo(15, -13 - stride * 0.65);
+      wCtx.lineTo(19, -18 - stride * 0.55);
+      wCtx.moveTo(-5, -5 + crouchY);
+      wCtx.lineTo(-15, -12 + stride * 0.65);
+      wCtx.lineTo(-19, -17 + stride * 0.55);
     } else if (pose === 'perch') {
       wCtx.lineTo(11, 8);
       wCtx.moveTo(-5, -3 + crouchY);
@@ -3774,52 +4176,13 @@
       });
     }
 
-    // Direct Tap-on-Building / Sky-Hook / Bomb Web-Zip on Canvas
+    // Direct Tap-on-Canvas to Shoot Web Bullets!
     worldCanvas.addEventListener('pointerdown', function (e) {
       if (introActive || paused || levelComplete) return;
       ensureAudio();
       dismissStageStart();
       var pt = screenToWorld(e.clientX, e.clientY);
-      var hit = null;
-      var bestDist = Infinity;
-
-      for (var bi = 0; bi < bombs.length; bi++) {
-        var bm = bombs[bi];
-        if (bm.defused) continue;
-        var bd = Math.hypot(pt.x - bm.x, pt.y - bm.y);
-        if (bd <= 54 && bd < bestDist) {
-          bestDist = bd;
-          hit = { type: 'bomb', obj: bm };
-        }
-      }
-      if (hit && hit.type === 'bomb') {
-        snatchBomb(hit.obj);
-        return;
-      }
-
-      for (var hi = 0; hi < skyHooks.length; hi++) {
-        var hk = skyHooks[hi];
-        var hd = Math.hypot(pt.x - hk.x, pt.y - hk.y);
-        if (hd <= 52 && hd < bestDist) {
-          bestDist = hd;
-          hit = { type: 'skyHook', obj: hk };
-        }
-      }
-
-      for (var si = 0; si < shards.length; si++) {
-        var sh = shards[si];
-        var insideProp = pt.x >= sh.leftX - 18 && pt.x <= sh.rightX + 18 && pt.y >= sh.topY - 50 && pt.y <= sh.bottomY + 12;
-        var sd = Math.hypot(pt.x - sh.x, pt.y - sh.y);
-        if (insideProp || (sd <= 58 && sd < bestDist)) {
-          bestDist = insideProp ? 0 : sd;
-          hit = { type: 'shard', obj: sh };
-          if (insideProp) break;
-        }
-      }
-
-      if (hit && (hit.type === 'shard' || hit.type === 'skyHook')) {
-        startWebZipTo(hit.obj);
-      }
+      fireWebBullet(pt.x, pt.y);
     });
 
     if (els.webmapList) {
@@ -3901,6 +4264,26 @@
       };
       els.jumpBtn.addEventListener('pointerup', endJump);
       els.jumpBtn.addEventListener('pointercancel', endJump);
+    }
+
+    // Shoot Web Bullet Button (J / X / Shift)
+    if (els.shootBtn) {
+      els.shootBtn.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        input.shootPointerId = e.pointerId;
+        input.shootHeld = true;
+        els.shootBtn.classList.add('active');
+        try { els.shootBtn.setPointerCapture(e.pointerId); } catch (err) {}
+        fireWebBullet();
+      });
+      var endShoot = function (e) {
+        if (input.shootPointerId !== null && e.pointerId !== input.shootPointerId) return;
+        input.shootPointerId = null;
+        input.shootHeld = false;
+        els.shootBtn.classList.remove('active');
+      };
+      els.shootBtn.addEventListener('pointerup', endShoot);
+      els.shootBtn.addEventListener('pointercancel', endShoot);
     }
 
     // Twin Right Web Button
@@ -4029,8 +4412,13 @@
         if (e.code === 'Space' || e.code === 'KeyK' || e.code === 'Enter') {
           e.preventDefault();
           beginWebAction();
+        } else if (e.code === 'KeyJ' || e.code === 'KeyX' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+          e.preventDefault();
+          input.shootHeld = true;
+          if (els.shootBtn) els.shootBtn.classList.add('active');
+          fireWebBullet();
         } else if (e.code === 'KeyW' || e.code === 'ArrowUp') {
-          if (!hero.wallClimb || Math.abs(input.joyX) > 0.2) {
+          if (!hero.wallClimb || Math.abs(input.joyX) > 0.45) {
             beginJumpAction();
           }
         } else if (e.code === 'KeyQ' || e.code === 'Digit1') {
@@ -4047,6 +4435,9 @@
       input.keys[e.code] = false;
       if (e.code === 'Space' || e.code === 'KeyK' || e.code === 'Enter') {
         releaseWebAction();
+      } else if (e.code === 'KeyJ' || e.code === 'KeyX' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
+        input.shootHeld = false;
+        if (els.shootBtn) els.shootBtn.classList.remove('active');
       } else if (e.code === 'KeyW' || e.code === 'ArrowUp') {
         releaseJumpAction();
       }
