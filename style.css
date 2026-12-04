@@ -225,6 +225,196 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
   text-overflow: ellipsis;
 }
 
+/* HUD Tree Node Pips & Flow Combo Badge */
+.sws-node-pips {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 2px;
+}
+
+.sws-node-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(148, 163, 184, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sws-node-pip.unlocked {
+  background: rgba(34, 211, 238, 0.9);
+  border-color: #ffffff;
+  box-shadow: 0 0 8px rgba(34, 211, 238, 0.85);
+}
+
+.sws-node-pip.connected {
+  background: linear-gradient(135deg, #fde68a, #10b981);
+  border-color: #ffffff;
+  transform: scale(1.18);
+  box-shadow: 0 0 9px rgba(253, 230, 138, 0.9);
+}
+
+.sws-combo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #10b981, #f59e0b);
+  color: #06121e;
+  border: 1px solid #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: none;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.72);
+  animation: sws-combo-pop 0.32s ease;
+}
+
+.sws-combo-badge[hidden] {
+  display: none;
+}
+
+@keyframes sws-combo-pop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+
+/* Emerald-Gold Joy Flash & Joystick Joy Ring Pulse */
+.sws-joy-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 50% 45%, rgba(16, 185, 129, 0.14) 0%, rgba(250, 204, 21, 0.24) 48%, rgba(16, 185, 129, 0.42) 100%);
+}
+
+.sws-joy-flash.flash {
+  animation: sws-joy-stage-flash 0.75s ease-out forwards;
+}
+
+@keyframes sws-joy-stage-flash {
+  0% { opacity: 0.95; }
+  100% { opacity: 0; }
+}
+
+.sws-joy-ring.joy-flash .sws-ring-outer {
+  border-color: #34d399;
+  box-shadow: 0 0 32px rgba(16, 185, 129, 0.95), 0 0 46px rgba(250, 204, 21, 0.85), inset 0 0 22px rgba(250, 204, 21, 0.75);
+}
+
+.sws-joy-ring.joy-flash .sws-ring-inner {
+  border-color: #fde68a;
+  box-shadow: 0 0 16px rgba(253, 230, 138, 0.95);
+}
+
+/* Stage Start Main Verse Spotlight */
+.sws-stage-start {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 14px 136px;
+}
+
+.sws-stage-start[hidden] {
+  display: none;
+}
+
+.sws-ss-card {
+  pointer-events: auto;
+  width: min(490px, 100%);
+  border-radius: 18px;
+  padding: 15px 18px;
+  background: rgba(8, 13, 28, 0.84);
+  border: 1.5px solid rgba(253, 230, 138, 0.65);
+  color: #f8fafc;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.58), 0 0 28px rgba(34, 211, 238, 0.2);
+  animation: sws-ss-in 0.28s ease-out;
+}
+
+:root[data-theme="light"] .sws-ss-card {
+  background: rgba(255, 253, 245, 0.92);
+  color: #0B192C;
+  border-color: rgba(154, 107, 22, 0.65);
+  box-shadow: 0 18px 44px rgba(11, 25, 44, 0.22);
+}
+
+@keyframes sws-ss-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.sws-ss-kicker {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #22d3ee;
+  margin-bottom: 3px;
+}
+
+:root[data-theme="light"] .sws-ss-kicker {
+  color: #0891b2;
+}
+
+.sws-ss-ref {
+  margin: 0 0 6px;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: clamp(1.15rem, 3vw, 1.45rem);
+  color: #fde68a;
+}
+
+:root[data-theme="light"] .sws-ss-ref {
+  color: #9A6B16;
+}
+
+.sws-ss-text {
+  margin: 0 0 12px;
+  font-family: 'Lora', Georgia, serif;
+  font-size: clamp(13px, 2.2vw, 14.5px);
+  line-height: 1.5;
+  opacity: 0.95;
+}
+
+.sws-ss-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.sws-ss-obj {
+  font-size: 12px;
+  font-weight: 700;
+  color: #cbd5e1;
+}
+
+:root[data-theme="light"] .sws-ss-obj {
+  color: #334155;
+}
+
+.sws-ss-btn {
+  min-width: 112px;
+  min-height: 44px;
+  padding: 8px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  box-shadow: 0 6px 20px rgba(234, 179, 8, 0.35);
+}
+
 /* Depth Selector Pills (1x Easy | 3x Hard | 4x Master) */
 .sws-depth-pills {
   display: inline-flex;
@@ -1089,6 +1279,17 @@ a:focus-visible {
 }
 
 @media (max-height: 440px) and (orientation: landscape) {
+  .sws-stage-start {
+    padding: 58px 16px 76px;
+  }
+  .sws-ss-card {
+    padding: 10px 14px;
+  }
+  .sws-ss-text {
+    margin-bottom: 8px;
+    font-size: 12.5px;
+    line-height: 1.38;
+  }
   .sws-hud {
     top: calc(4px + env(safe-area-inset-top, 0px));
   }

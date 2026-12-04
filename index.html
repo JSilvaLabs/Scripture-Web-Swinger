@@ -114,12 +114,12 @@
       };
     })();
   </script>
-  <script src="./bda-seasonal-theme.js?v=20261205e"></script>
+  <script src="./bda-seasonal-theme.js?v=20261205f"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="./style.css?v=20261205e">
+  <link rel="stylesheet" href="./style.css?v=20261205f">
 </head>
 <body>
   <header id="bda-global-nav" aria-hidden="true">
@@ -136,6 +136,7 @@
       <canvas id="world-canvas" width="1280" height="800" aria-label="Scripture Web Arena"></canvas>
       <canvas id="glow-canvas" width="1280" height="800" aria-hidden="true"></canvas>
       <canvas id="fx-canvas" width="1280" height="800" aria-hidden="true"></canvas>
+      <div class="sws-joy-flash" id="sws-joy-flash" aria-hidden="true"></div>
 
       <!-- Minimalist Edge-to-Edge HUD -->
       <header class="sws-hud" aria-label="Game HUD">
@@ -144,16 +145,18 @@
           <button type="button" id="sws-pause-btn" class="sws-icon-circle" aria-label="Pause and Study Menu" title="Pause &amp; Study (P)">&#9208;</button>
         </div>
 
-        <!-- Top-Center: White-rimmed Chain Progress Bar + Level N + Collapsible Insight Pill -->
+        <!-- Top-Center: White-rimmed Chain Progress Bar + HUD Tree Pips + Level N + Collapsible Insight Pill -->
         <div class="sws-hud-center">
           <div class="sws-progress-wrap" aria-label="Chain Progress">
             <div class="sws-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sws-progress-bar">
               <div class="sws-progress-fill" id="sws-progress-fill"></div>
               <span class="sws-progress-knob" id="sws-progress-knob" aria-hidden="true"></span>
             </div>
+            <div class="sws-node-pips" id="sws-node-pips" aria-label="Cross-reference node progress"></div>
             <div class="sws-level-row">
               <span class="sws-level-lbl" id="sws-level-lbl">Level 1</span>
               <span class="sws-chain-name" id="sws-chain-name">Christmas &amp; Incarnation Web</span>
+              <span class="sws-combo-badge" id="sws-combo-badge" hidden>x1</span>
             </div>
             <div class="sws-depth-pills" id="sws-hud-depth-pills" role="group" aria-label="Cross-reference tree depth">
               <button type="button" class="sws-depth-pill active" data-depth="1" id="sws-hud-depth-1" aria-pressed="true">1x Easy</button>
@@ -189,6 +192,19 @@
           </div>
         </div>
       </header>
+
+      <!-- Stage Start Main Verse Spotlight (Non-blocking, auto-dismisses on first move) -->
+      <div class="sws-stage-start" id="sws-stage-start" role="region" aria-labelledby="sws-ss-ref" hidden>
+        <div class="sws-ss-card">
+          <div class="sws-ss-kicker" id="sws-ss-kicker">Stage 1 · Main Verse</div>
+          <h2 class="sws-ss-ref" id="sws-ss-ref">Isa 7:14</h2>
+          <p class="sws-ss-text" id="sws-ss-text"></p>
+          <div class="sws-ss-foot">
+            <span class="sws-ss-obj" id="sws-ss-obj">Connect 5 linked references (1x Easy)</span>
+            <button type="button" class="sws-primary-btn sws-ss-btn" id="sws-stage-start-btn">Swing!</button>
+          </div>
+        </div>
+      </div>
 
       <!-- Cinematic Intro Subtitle & Non-Blocking Skip Pill -->
       <div class="sws-intro-overlay" id="sws-intro-overlay" hidden>
@@ -399,13 +415,13 @@
   <!-- Non-blocking Toast -->
   <div class="sws-toast" id="sws-toast" role="status" aria-live="polite"></div>
 
-  <script src="./data/xref-webs-bsb.js?v=20261205e"></script>
-  <script src="./app.js?v=20261205e"></script>
-  <script src="./bda-logos-scholarly-bar.js?v=20261205e" defer></script>
+  <script src="./data/xref-webs-bsb.js?v=20261205f"></script>
+  <script src="./app.js?v=20261205f"></script>
+  <script src="./bda-logos-scholarly-bar.js?v=20261205f" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261205e').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261205f').catch(function () {});
       });
     }
   </script>
