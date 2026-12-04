@@ -1,7 +1,7 @@
 {
-  "name": "Scripture Web: Cross-Reference Swinger — Bible Doctrine Academy",
+  "name": "Scripture Web — Bible Doctrine Academy",
   "short_name": "Scripture Web",
-  "description": "Swinging cross-reference adventure: witness the 66-book Bible circle shatter and swing in as the Berean Web-Weaver to patch BSB cross-reference webs.",
+  "description": "Cross-References Bible Verse Web: witness the 66-book Bible circle shatter and swing in to patch BSB cross-reference webs.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

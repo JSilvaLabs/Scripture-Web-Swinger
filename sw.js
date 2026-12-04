@@ -1,4 +1,4 @@
-const CACHE_NAME = 'scripture-web-swinger-v2-2026.12.05d';
+const CACHE_NAME = 'scripture-web-swinger-v3-2026.12.05e';
 const ASSETS = [
   './',
   './index.html',

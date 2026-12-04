@@ -15,6 +15,8 @@
   var I18N = DATA.I18N || {};
 
   var FALLBACK_EN = {
+    appTitle: 'Scripture Web',
+    appSubtitle: 'Cross-References Bible Verse Web',
     mode1x: '1x Easy',
     mode3x: '3x Hard',
     mode4x: '4x Master',
@@ -91,6 +93,7 @@
     pauseBackdrop: document.getElementById('sws-pause-backdrop'),
     pauseClose: document.getElementById('sws-pause-close'),
     pauseTitle: document.getElementById('sws-pause-title'),
+    pauseSub: document.getElementById('sws-pause-sub'),
     resumeBtn: document.getElementById('sws-resume-btn'),
     lblResume: document.getElementById('lbl-resume'),
     replayIntroBtn: document.getElementById('sws-replay-intro-btn'),
@@ -2779,6 +2782,10 @@
     els.lblZip.textContent = t('zipBtn');
     els.lblWebmap.textContent = t('webBtn');
     els.pauseTitle.textContent = t('pauseTitle');
+    if (els.pauseSub) {
+      var langSub = I18N[state.lang] && I18N[state.lang].appSubtitle;
+      els.pauseSub.textContent = langSub ? (t('appTitle') + ' \u2014 ' + langSub) : t('appTitle');
+    }
     els.lblResume.textContent = t('resume');
     els.lblReplayIntro.textContent = t('replayIntro');
     els.lblSources.textContent = t('sourcesBtn');
