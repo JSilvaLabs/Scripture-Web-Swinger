@@ -2209,22 +2209,25 @@
     var alpha = fadeIn * fadeOut;
     if (alpha <= 0.02) return;
 
-    var cardW = Math.min(viewW - 44, 620);
-    var padX = 20;
+    var cardW = Math.min(viewW - 24, 620);
+    var padX = viewW < 480 ? 14 : 20;
     var maxTxtW = cardW - padX * 2;
     var isRtl = state.lang === 'he' || state.lang === 'ar' || state.lang === 'fa';
 
     wCtx.save();
-    wCtx.font = 'italic 500 13.5px Lora, Georgia, serif';
+    wCtx.font = (viewW < 480 ? 'italic 500 12.5px ' : 'italic 500 13.5px ') + 'Lora, Georgia, serif';
     var verseLines = wrapCanvasText(wCtx, '\u201C' + skyVerseCard.text + '\u201D', maxTxtW).slice(0, 4);
-    wCtx.font = '600 11.5px Inter, sans-serif';
+    wCtx.font = (viewW < 480 ? '600 10.5px ' : '600 11.5px ') + 'Inter, sans-serif';
     var insightLines = wrapCanvasText(wCtx, skyVerseCard.insight, maxTxtW).slice(0, 2);
 
-    var cardH = 68 + verseLines.length * 18 + insightLines.length * 15;
-    var parallaxX = Math.max(-42, Math.min(42, -camera.x * 0.04));
-    var cx = viewW * 0.5 + parallaxX;
-    var topY = Math.max(92, Math.min(138, viewH * 0.14));
-    var leftX = cx - cardW * 0.5;
+    var lineH = viewW < 480 ? 16 : 18;
+    var cardH = 66 + verseLines.length * lineH + insightLines.length * 14;
+    var maxParallax = Math.max(0, (viewW - cardW) * 0.5 - 12);
+    var parallaxX = Math.max(-maxParallax, Math.min(maxParallax, -camera.x * 0.03));
+    var leftX = Math.max(12, Math.min(viewW - cardW - 12, viewW * 0.5 + parallaxX - cardW * 0.5));
+    var cx = leftX + cardW * 0.5;
+    var minTop = viewW < 520 ? 124 : 96;
+    var topY = Math.max(minTop, Math.min(144, viewH * 0.16));
 
     // Celestial Golden Halo behind Sky Verse Mural
     gCtx.save();
@@ -2259,21 +2262,21 @@
     wCtx.fillText(skyVerseCard.linkLabel, cx, topY + 34);
 
     // Full Readable BSB Verse Text
-    var textY = topY + 55;
+    var textY = topY + 54;
     wCtx.fillStyle = pal.isLight ? '#0B192C' : '#f8fafc';
-    wCtx.font = 'italic 500 13.5px Lora, Georgia, serif';
+    wCtx.font = (viewW < 480 ? 'italic 500 12.5px ' : 'italic 500 13.5px ') + 'Lora, Georgia, serif';
     wCtx.textAlign = isRtl ? 'right' : 'center';
     var anchorX = isRtl ? (leftX + cardW - padX) : cx;
     for (var vi = 0; vi < verseLines.length; vi++) {
-      wCtx.fillText(verseLines[vi], anchorX, textY + vi * 18);
+      wCtx.fillText(verseLines[vi], anchorX, textY + vi * lineH);
     }
 
     // Concise Link Insight Note
-    var insY = textY + verseLines.length * 18 + 4;
+    var insY = textY + verseLines.length * lineH + 4;
     wCtx.fillStyle = pal.isLight ? '#0e7490' : '#67e8f9';
-    wCtx.font = '600 11.5px Inter, sans-serif';
+    wCtx.font = (viewW < 480 ? '600 10.5px ' : '600 11.5px ') + 'Inter, sans-serif';
     for (var ii = 0; ii < insightLines.length; ii++) {
-      wCtx.fillText(insightLines[ii], anchorX, insY + ii * 15);
+      wCtx.fillText(insightLines[ii], anchorX, insY + ii * 14);
     }
 
     wCtx.restore();

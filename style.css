@@ -1212,17 +1212,18 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
 /* Non-blocking Toast */
 .sws-toast {
   position: fixed;
-  top: calc(92px + env(safe-area-inset-top, 0px));
+  top: auto;
+  bottom: calc(max(12px, env(safe-area-inset-bottom, 0px)) + 74px);
   left: 50%;
-  transform: translateX(-50%) translateY(-10px);
+  transform: translateX(-50%) translateY(8px);
   z-index: 35;
-  max-width: min(92vw, 440px);
-  padding: 8px 14px;
+  max-width: min(86vw, 420px);
+  padding: 7px 14px;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.92);
   color: #f8fafc;
   border: 1px solid rgba(253, 230, 138, 0.65);
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 700;
   text-align: center;
   opacity: 0;
