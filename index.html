@@ -37,11 +37,12 @@
         try { sessionStorage.setItem('bda_in_app', '1'); } catch (e) {}
         document.documentElement.setAttribute('data-bda-in-app', '1');
         document.documentElement.setAttribute('data-bda-embed', '1');
+        document.title = '\u2060';
       } else if (isEmbed) {
         document.documentElement.setAttribute('data-bda-embed', '1');
       }
 
-      if (params && params.get('fs') === '1') {
+      if (!params || params.get('fs') !== '0') {
         document.documentElement.setAttribute('data-bda-fullscreen', '1');
       }
 
@@ -114,12 +115,12 @@
       };
     })();
   </script>
-  <script src="./bda-seasonal-theme.js?v=20261205g"></script>
+  <script src="./bda-seasonal-theme.js?v=20261206a"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;600;700;800&family=Lora:ital,wght@0,500;0,700;1,500&family=Noto+Sans+Arabic:wght@400;600;700&family=Noto+Sans+Hebrew:wght@400;600;700&family=Vazirmatn:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-  <link rel="stylesheet" href="./style.css?v=20261205g">
+  <link rel="stylesheet" href="./style.css?v=20261206a">
 </head>
 <body>
   <header id="bda-global-nav" aria-hidden="true">
@@ -173,9 +174,12 @@
           </button>
         </div>
 
-        <!-- Top-Right: Minimal Vertical Counter Stack + Compact Fullscreen Button -->
+        <!-- Top-Right: Compact Fullscreen + Embed Close + Minimal Vertical Counter Stack -->
         <div class="sws-hud-right">
-          <button type="button" id="sws-fs-btn" class="sws-fs-btn" aria-label="Toggle fullscreen (F)" aria-pressed="false" title="Fullscreen (F)">&#x26F6;</button>
+          <div class="sws-hud-right-actions">
+            <button type="button" id="sws-fs-btn" class="sws-fs-btn" aria-label="Toggle fullscreen (F)" aria-pressed="true" title="Fullscreen (F)">&#x26F6;</button>
+            <button type="button" id="sws-close-embed" class="sws-close-embed-btn" aria-label="Close game" title="Close">&#10005;</button>
+          </div>
           <div class="sws-counter-stack" aria-label="Session Counters">
             <div class="sws-counter-chip" title="Patched Chords">
               <span class="sws-counter-ico" aria-hidden="true">&#128376;&#65039;</span>
@@ -434,13 +438,13 @@
   <!-- Non-blocking Toast -->
   <div class="sws-toast" id="sws-toast" role="status" aria-live="polite"></div>
 
-  <script src="./data/xref-webs-bsb.js?v=20261205g"></script>
-  <script src="./app.js?v=20261205g"></script>
-  <script src="./bda-logos-scholarly-bar.js?v=20261205g" defer></script>
+  <script src="./data/xref-webs-bsb.js?v=20261206a"></script>
+  <script src="./app.js?v=20261206a"></script>
+  <script src="./bda-logos-scholarly-bar.js?v=20261206a" defer></script>
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261205g').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261206a').catch(function () {});
       });
     }
   </script>

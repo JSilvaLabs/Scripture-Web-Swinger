@@ -109,7 +109,8 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
 }
 
 .sws-icon-circle,
-.sws-fs-btn {
+.sws-fs-btn,
+.sws-close-embed-btn {
   min-width: 44px;
   min-height: 44px;
   border-radius: 999px;
@@ -127,10 +128,34 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
-.sws-fs-btn {
+.sws-fs-btn,
+.sws-close-embed-btn {
   min-width: 38px;
   min-height: 38px;
   font-size: 15px;
+}
+
+.sws-hud-right-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 5px;
+}
+
+#sws-close-embed {
+  display: none;
+  border-color: rgba(253, 230, 138, 0.52);
+}
+
+html[data-bda-embed="1"] #sws-close-embed,
+html[data-bda-in-app="1"] #sws-close-embed {
+  display: inline-flex;
+}
+
+#sws-close-embed:hover {
+  background: rgba(153, 27, 27, 0.78);
+  border-color: #fca5a5;
+  color: #ffffff;
 }
 
 .sws-hud-center {
@@ -223,6 +248,18 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+html[data-bda-fullscreen="1"] #sws-chain-name,
+html[data-bda-embed="1"] #sws-chain-name,
+html[data-bda-in-app="1"] #sws-chain-name {
+  display: none !important;
+}
+
+@media (max-width: 720px) {
+  #sws-chain-name {
+    display: none !important;
+  }
 }
 
 /* HUD Tree Node Pips & Flow Combo Badge */
@@ -830,6 +867,17 @@ html[data-bda-in-app="1"] .bda-hide-in-app {
 .sws-badge-btn.lit {
   border-color: #fde68a;
   box-shadow: 0 0 16px rgba(250, 204, 21, 0.65);
+}
+
+.sws-badge-btn.recharging::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: conic-gradient(rgba(253, 230, 138, 0.85) calc(var(--sense-pct, 0) * 1%), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 2px));
+  pointer-events: none;
 }
 
 .sws-badge-ico {

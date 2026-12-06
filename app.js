@@ -2,7 +2,7 @@
 /**
  * Scripture Web: Cross-Reference Swinger — 2.5D Cityscape Engine, 10x Fluid Spider-Man Physics,
  * Sky Verse Mural, Overhead Sky-Hooks, 1x/3x/4x Depth Trees & 4-Act Cinematic
- * Release: 2026.12.05f
+ * Release: 2026.12.06a
  */
 (function (global) {
   'use strict';
@@ -62,6 +62,7 @@
     stage: document.getElementById('sws-stage'),
     pauseBtn: document.getElementById('sws-pause-btn'),
     fsBtn: document.getElementById('sws-fs-btn'),
+    closeEmbedBtn: document.getElementById('sws-close-embed'),
     progressBar: document.getElementById('sws-progress-bar'),
     progressFill: document.getElementById('sws-progress-fill'),
     progressKnob: document.getElementById('sws-progress-knob'),
@@ -381,6 +382,7 @@
   var scrollsEarned = 0;
   var senseCharges = 3;
   var senseTimer = 0;
+  var senseRecharge = 0;
   var zipCharges = 3;
   var zipRecharge = 0;
   var levelScore = 0;
@@ -681,6 +683,7 @@
     scrollsEarned = 0;
     senseCharges = 3;
     senseTimer = 0;
+    senseRecharge = 0;
     zipCharges = 3;
     zipRecharge = 0;
     levelScore = 0;
@@ -983,6 +986,10 @@
     els.zipCount.textContent = String(zipCharges);
     els.webmapCount.textContent = String(counts.done);
     els.senseBtn.classList.toggle('lit', senseTimer > 0);
+    els.senseBtn.classList.toggle('recharging', senseCharges < 3);
+    if (senseCharges >= 3) {
+      els.senseBtn.style.setProperty('--sense-pct', '0');
+    }
 
     if (els.comboBadge) {
       if (flowCombo >= 2) {
@@ -1739,17 +1746,20 @@
     if (introActive || paused || levelComplete) return;
     dismissStageStart();
     if (senseCharges <= 0) {
-      showToast(t('noSenseLeft'), 2000);
+      var waitSec = Math.max(1, Math.ceil(10 - senseRecharge));
+      showToast(t('noSenseLeft') + ' (' + waitSec + 's)', 2000);
       return;
     }
     senseCharges -= 1;
-    senseTimer = 6.5;
+    senseTimer = 7.5;
     playSfx('sense');
     var nextTarget = getNextUnlockedTarget();
     if (nextTarget) {
       updateInsightPill(nextTarget.parentNode || chainShards[0]);
       els.insightPill.setAttribute('aria-expanded', 'true');
-      showToast(nextTarget.ref + ' \u2014 ' + (nextTarget.linkInsight || ''), 2800);
+      var dirArrow = nextTarget.x >= hero.x ? '\u2192' : '\u2190';
+      var propTag = nextTarget.isVehicle ? '\ud83d\ude97' : '\ud83c\udfe2';
+      showToast('\ud83d\udca1 ' + dirArrow + ' ' + propTag + ' ' + nextTarget.ref + (nextTarget.linkInsight ? ' \u2014 ' + nextTarget.linkInsight : ''), 3200);
     }
     syncHud();
   }
@@ -1916,6 +1926,25 @@
     if (senseTimer > 0) {
       senseTimer = Math.max(0, senseTimer - dt);
       if (senseTimer === 0) els.senseBtn.classList.remove('lit');
+    }
+    if (senseCharges < 3) {
+      senseRecharge += dt;
+      if (els.senseBtn) {
+        els.senseBtn.classList.add('recharging');
+        els.senseBtn.style.setProperty('--sense-pct', Math.min(100, (senseRecharge / 10) * 100).toFixed(1));
+      }
+      if (senseRecharge >= 10) {
+        senseRecharge = 0;
+        senseCharges += 1;
+        syncHud();
+        showToast('\u2726 ' + t('senseBtn') + ' +1', 1500);
+      }
+    } else if (senseRecharge !== 0) {
+      senseRecharge = 0;
+      if (els.senseBtn) {
+        els.senseBtn.classList.remove('recharging');
+        els.senseBtn.style.setProperty('--sense-pct', '0');
+      }
     }
     if (zipCharges < 3) {
       zipRecharge += dt;
@@ -2894,17 +2923,36 @@
     drawSkyHooks(nowSec);
     drawSkyMotes(nowSec);
 
-    // Sense Guiding Laser to Next Unlocked Target
+    // Sense Guiding Laser + Golden Target Beacon to Next Unlocked Building/Car
     var trueTarget = getNextUnlockedTarget();
     if (senseTimer > 0 && trueTarget) {
       gCtx.save();
-      gCtx.setLineDash([8, 8]);
-      gCtx.strokeStyle = 'rgba(253, 230, 138, 0.9)';
-      gCtx.lineWidth = 3.2;
+      gCtx.shadowColor = 'rgba(250, 204, 21, 0.9)';
+      gCtx.shadowBlur = 14;
+      gCtx.setLineDash([10, 7]);
+      gCtx.lineDashOffset = -nowSec * 42;
+      gCtx.strokeStyle = 'rgba(253, 230, 138, 0.94)';
+      gCtx.lineWidth = 3.6;
       gCtx.beginPath();
-      gCtx.moveTo(hero.x, hero.y);
+      gCtx.moveTo(hero.x, hero.y - 6);
       gCtx.lineTo(trueTarget.x, trueTarget.y);
       gCtx.stroke();
+
+      gCtx.setLineDash([]);
+      var pulseR = (trueTarget.r || 30) + 14 + Math.sin(nowSec * 7) * 5;
+      gCtx.strokeStyle = 'rgba(253, 224, 71, 0.88)';
+      gCtx.lineWidth = 3;
+      gCtx.beginPath();
+      gCtx.arc(trueTarget.x, trueTarget.y, pulseR, 0, Math.PI * 2);
+      gCtx.stroke();
+
+      var beadU = (nowSec * 1.45) % 1;
+      var bx = hero.x + (trueTarget.x - hero.x) * beadU;
+      var by = (hero.y - 6) + (trueTarget.y - (hero.y - 6)) * beadU;
+      gCtx.fillStyle = '#fef9c3';
+      gCtx.beginPath();
+      gCtx.arc(bx, by, 5.5, 0, Math.PI * 2);
+      gCtx.fill();
       gCtx.restore();
     }
 
@@ -4144,6 +4192,23 @@
     resizeCanvases();
   }
 
+  function closeEmbedTheater() {
+    var posted = false;
+    try {
+      if (global.parent && global.parent !== global) {
+        global.parent.postMessage({ type: 'BDA_CLOSE_THEATER', app: 'scripture-web-swinger' }, '*');
+        posted = true;
+      }
+    } catch (e) {}
+    if (!posted) {
+      try {
+        if (global.history && global.history.length > 1) {
+          global.history.back();
+        }
+      } catch (e) {}
+    }
+  }
+
   // Event Wiring
   function bindEvents() {
     global.addEventListener('resize', resizeCanvases);
@@ -4169,6 +4234,9 @@
 
     els.skipIntroBtn.addEventListener('click', skipIntroCinematic);
     els.fsBtn.addEventListener('click', toggleFullscreen);
+    if (els.closeEmbedBtn) {
+      els.closeEmbedBtn.addEventListener('click', closeEmbedTheater);
+    }
     if (els.stageStartBtn) {
       els.stageStartBtn.addEventListener('click', function () {
         ensureAudio();
@@ -4466,6 +4534,10 @@
     if (els.autocloseBtn) {
       els.autocloseBtn.setAttribute('aria-pressed', state.autoClosePopup ? 'true' : 'false');
       els.lblAutoclose.textContent = state.autoClosePopup ? t('autoCloseOn') : t('autoCloseOff');
+    }
+    if (els.fsBtn) {
+      var fsActive = document.documentElement.getAttribute('data-bda-fullscreen') === '1' || isNativeFs();
+      els.fsBtn.setAttribute('aria-pressed', fsActive ? 'true' : 'false');
     }
     updateJoystickVisual(0.85, -0.4);
     bindEvents();
